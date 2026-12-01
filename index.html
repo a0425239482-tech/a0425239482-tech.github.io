@@ -1,0 +1,3388 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>南投山林慢遊 - 智慧行程規劃與景點探索</title>
+  <meta name="description" content="專為南投旅遊打造的智慧行程規劃工具，涵蓋日月潭、清境農場、合歡山百岳、溪頭森林、埔里美食等精選景點，支援多日時間軸排程、預算統計、地圖導覽與行李清單。">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS for Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Master Embedded Stylesheet -->
+  <style>
+/* ==========================================================================
+   南投山林漫遊 - 單一整合版 Master Stylesheet
+   設計風格：清新山林翡翠綠 × 暖陽金色 × 琉璃透光擬態 (Glassmorphism)
+   增強特色：流動光暈、山稜曲線、螢火微光粒子、三大氛圍主題
+   ========================================================================== */
+
+:root {
+  /* 品牌色系 - 預設【晨曦茶園】 */
+  --primary-900: #062419;
+  --primary-800: #0d3827;
+  --primary-700: #144e37;
+  --primary-600: #1c6b4c;
+  --primary-500: #2d8a63;
+  --primary-400: #42ad80;
+  --primary-300: #73caa4;
+  --primary-100: #d1fae5;
+  --primary-50: #ecfdf5;
+
+  /* 輔助與重點色 */
+  --accent-gold: #f59e0b;
+  --accent-gold-light: #fef3c7;
+  --accent-amber: #d97706;
+  --accent-blue: #0284c7;
+  --accent-blue-light: #e0f2fe;
+  --accent-purple: #8b5cf6;
+  --accent-purple-light: #ede9fe;
+
+  /* 背景與光效 */
+  --bg-main: #f4f8f5;
+  --bg-card: rgba(255, 255, 255, 0.88);
+  --bg-card-glass: rgba(255, 255, 255, 0.75);
+  --border-glass: rgba(255, 255, 255, 0.6);
+  --border-light: rgba(203, 213, 225, 0.5);
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --text-sub: #334155;
+  --text-white: #ffffff;
+
+  /* 動態光暈顏色 */
+  --orb-1: rgba(45, 138, 99, 0.22);
+  --orb-2: rgba(245, 158, 11, 0.18);
+  --orb-3: rgba(56, 189, 248, 0.16);
+
+  /* 陰影與圓角 */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 4px 12px rgba(13, 56, 39, 0.04);
+  --shadow-md: 0 10px 30px rgba(13, 56, 39, 0.08);
+  --shadow-lg: 0 20px 45px rgba(13, 56, 39, 0.12);
+  --shadow-xl: 0 28px 65px rgba(13, 56, 39, 0.2);
+
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 🌌 暗空星河主題模式 (Dark Starry Theme) - 高明度高對比夜間配色 */
+body.theme-starry {
+  --primary-900: #ffffff;
+  --primary-800: #f8fafc;
+  --primary-700: #93c5fd;
+  --primary-600: #60a5fa;
+  --primary-500: #3b82f6;
+  --primary-400: #93c5fd;
+  --primary-300: #bfdbfe;
+  --primary-100: rgba(59, 130, 246, 0.25);
+  --primary-50: rgba(30, 41, 59, 0.85);
+
+  --bg-main: #070d1e;
+  --bg-card: rgba(15, 23, 42, 0.88);
+  --bg-card-glass: rgba(15, 23, 42, 0.75);
+  --border-glass: rgba(255, 255, 255, 0.18);
+  --border-light: rgba(71, 85, 105, 0.6);
+  --text-main: #ffffff;
+  --text-muted: #94a3b8;
+  --text-sub: #e2e8f0;
+
+  --orb-1: rgba(99, 102, 241, 0.28);
+  --orb-2: rgba(168, 85, 247, 0.22);
+  --orb-3: rgba(56, 189, 248, 0.25);
+}
+
+/* 🌅 日月晨曦暖陽主題 (Sunrise Amber Theme) */
+body.theme-sunrise {
+  --primary-900: #2c1810;
+  --primary-800: #451a03;
+  --primary-700: #7c2d12;
+  --primary-600: #c2410c;
+  --primary-500: #ea580c;
+  --primary-400: #f97316;
+  --primary-300: #fdba74;
+  --primary-100: #ffedd5;
+  --primary-50: #fff7ed;
+
+  --bg-main: #fdfaf6;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-card-glass: rgba(255, 255, 255, 0.78);
+  --border-glass: rgba(255, 255, 255, 0.6);
+  --border-light: rgba(254, 215, 170, 0.6);
+  --text-main: #292524;
+  --text-muted: #78716c;
+  --text-sub: #44403c;
+
+  --orb-1: rgba(249, 115, 22, 0.22);
+  --orb-2: rgba(245, 158, 11, 0.2);
+  --orb-3: rgba(239, 68, 68, 0.14);
+}
+
+/* 全域重設 */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  transition: background-color 0.5s ease, color 0.5s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient Background 光影美化層 */
+.ambient-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.topo-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(circle at 1px 1px, rgba(45, 138, 99, 0.08) 1px, transparent 0);
+  background-size: 32px 32px;
+  opacity: 0.8;
+}
+body.theme-starry .topo-pattern {
+  background-image: radial-gradient(circle at 1px 1px, rgba(147, 197, 253, 0.12) 1px, transparent 0);
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  will-change: transform;
+}
+
+.orb-1 {
+  top: 5%;
+  left: 10%;
+  width: 500px;
+  height: 500px;
+  background: var(--orb-1);
+  animation: floatOrb 18s ease-in-out infinite alternate;
+}
+.orb-2 {
+  top: 45%;
+  right: 5%;
+  width: 450px;
+  height: 450px;
+  background: var(--orb-2);
+  animation: floatOrb 22s ease-in-out infinite alternate-reverse;
+}
+.orb-3 {
+  bottom: 10%;
+  left: 20%;
+  width: 400px;
+  height: 400px;
+  background: var(--orb-3);
+  animation: floatOrb 15s ease-in-out infinite alternate;
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(60px, 40px) scale(1.1); }
+  100% { transform: translate(-40px, 80px) scale(0.95); }
+}
+
+#fireflies-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 滾動條美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--primary-400);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-600);
+}
+
+/* Hero Section */
+.hero {
+  position: relative;
+  background: linear-gradient(135deg, rgba(6, 36, 25, 0.90) 0%, rgba(20, 78, 55, 0.85) 60%, rgba(13, 56, 39, 0.92) 100%),
+              url('https://images.unsplash.com/photo-1508873696983-2df5293cb32f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  color: var(--text-white);
+  padding: 4.5rem 1.5rem 6.5rem;
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  z-index: 2;
+}
+body.theme-starry .hero {
+  background: linear-gradient(135deg, rgba(3, 7, 18, 0.94) 0%, rgba(19, 34, 71, 0.88) 60%, rgba(11, 19, 41, 0.95) 100%),
+              url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+}
+body.theme-sunrise .hero {
+  background: linear-gradient(135deg, rgba(44, 24, 16, 0.92) 0%, rgba(124, 45, 18, 0.85) 60%, rgba(69, 26, 3, 0.92) 100%),
+              url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 650px;
+  height: 650px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, transparent 70%);
+  filter: blur(50px);
+  pointer-events: none;
+}
+
+.hero-content {
+  max-width: 1240px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 0.45rem 1.2rem;
+  border-radius: var(--radius-full);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #a7f3d0;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  animation: fadeInDown 0.6s ease;
+}
+
+.theme-switch-group {
+  display: flex;
+  gap: 0.4rem;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.3rem;
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.theme-btn {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.theme-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.theme-btn.active {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.hero-title {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.8rem;
+  letter-spacing: -0.5px;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+.hero-title span {
+  background: linear-gradient(90deg, #6ee7b7, #fde047);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: #e2e8f0;
+  max-width: 740px;
+  margin-bottom: 2.2rem;
+  font-weight: 300;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.hero-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transition: var(--transition-fast);
+}
+.stat-pill:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.stat-pill strong {
+  color: #fde047;
+  font-weight: 700;
+}
+
+.hero-mountain-curve {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+  transform: rotate(180deg);
+  z-index: 1;
+}
+.hero-mountain-curve svg {
+  position: relative;
+  display: block;
+  width: calc(100% + 1.3px);
+  height: 55px;
+}
+.hero-mountain-curve .shape-fill {
+  fill: var(--bg-main);
+  transition: fill 0.5s ease;
+}
+
+/* 導航頁籤 */
+.main-nav-container {
+  max-width: 1240px;
+  margin: -2.4rem auto 2rem;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 10;
+}
+
+.nav-tabs {
+  display: flex;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  padding: 0.55rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  gap: 0.5rem;
+  border: 1px solid var(--border-glass);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-tab-btn {
+  flex: 1;
+  min-width: 135px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.2rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  white-space: nowrap;
+}
+.nav-tab-btn:hover {
+  background: var(--primary-50);
+  color: var(--primary-600);
+}
+.nav-tab-btn.active {
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+  color: var(--text-white);
+  box-shadow: 0 6px 18px rgba(20, 78, 55, 0.3);
+}
+
+/* 內容主區域 */
+.app-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+  position: relative;
+  z-index: 2;
+}
+
+.tab-pane {
+  display: none;
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tab-pane.active {
+  display: block;
+}
+
+/* 行程規劃區排版 */
+.planner-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .planner-layout { grid-template-columns: 1fr; }
+}
+
+.planner-header-bar {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.plan-title-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.plan-title-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+body.theme-starry .plan-title-label {
+  color: #93c5fd;
+}
+
+.plan-title-input {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-main);
+  border: 1.5px dashed var(--border-light);
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: var(--transition-fast);
+  background: var(--bg-card-glass);
+  width: 100%;
+  box-sizing: border-box;
+}
+.plan-title-input:hover, .plan-title-input:focus {
+  border-color: var(--primary-500);
+  background: var(--primary-50);
+}
+body.theme-starry .plan-title-input {
+  background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.plan-actions-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  text-decoration: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+  color: var(--text-white);
+  box-shadow: 0 4px 14px rgba(28, 107, 76, 0.25);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(28, 107, 76, 0.35);
+}
+.btn-outline {
+  background: var(--bg-card);
+  border-color: var(--border-light);
+  color: var(--text-sub);
+}
+.btn-outline:hover {
+  border-color: var(--primary-400);
+  color: var(--primary-600);
+  background: var(--primary-50);
+}
+.btn-sm {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+  border-radius: var(--radius-sm);
+}
+
+/* 天數切換列 */
+.day-selector-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding-bottom: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.day-chip {
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-glass);
+  color: var(--text-sub);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: var(--shadow-sm);
+}
+.day-chip:hover {
+  background: var(--primary-50);
+  color: var(--primary-600);
+  transform: translateY(-1px);
+}
+.day-chip.active {
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+  border-color: transparent;
+  color: var(--text-white);
+  box-shadow: 0 4px 14px rgba(20, 78, 55, 0.3);
+}
+
+body.theme-starry .day-chip {
+  background: rgba(30, 41, 59, 0.75);
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+body.theme-starry .day-chip:hover {
+  background: rgba(59, 130, 246, 0.25);
+  color: #93c5fd;
+  border-color: #60a5fa;
+}
+body.theme-starry .day-chip.active {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.45);
+}
+
+.add-day-btn {
+  background: rgba(45, 138, 99, 0.12);
+  color: var(--primary-600);
+  border: 1.5px dashed var(--primary-400);
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.add-day-btn:hover {
+  background: var(--primary-100);
+  transform: translateY(-1px);
+}
+
+body.theme-starry .add-day-btn {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+  border: 1.5px dashed #60a5fa;
+  box-shadow: 0 0 14px rgba(96, 165, 250, 0.25);
+}
+body.theme-starry .add-day-btn:hover {
+  background: rgba(59, 130, 246, 0.42);
+  color: #ffffff;
+  border-color: #bfdbfe;
+  box-shadow: 0 0 20px rgba(147, 197, 253, 0.5);
+}
+
+body.theme-sunrise .add-day-btn {
+  background: rgba(234, 88, 12, 0.15);
+  color: #c2410c;
+  border: 1.5px dashed #f97316;
+}
+body.theme-sunrise .add-day-btn:hover {
+  background: rgba(234, 88, 12, 0.25);
+  color: #7c2d12;
+}
+
+/* 行程時間軸 Timeline */
+.timeline-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-md);
+  padding: 1.8rem;
+  margin-bottom: 1.5rem;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 1.5rem;
+}
+.timeline-header h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.timeline-list {
+  position: relative;
+  padding-left: 2rem;
+}
+.timeline-list::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 9px;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--primary-300) 0, var(--primary-300) 6px, transparent 6px, transparent 12px);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 1.6rem;
+  background: var(--bg-card-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 1.3rem;
+  transition: var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+}
+.timeline-item:hover {
+  background: var(--bg-card);
+  border-color: var(--primary-400);
+  box-shadow: var(--shadow-md);
+  transform: translateX(6px);
+}
+
+.timeline-item-node {
+  position: absolute;
+  top: 1.2rem;
+  left: -2.45rem;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary-500);
+  border: 4px solid var(--bg-card);
+  box-shadow: 0 0 0 2px var(--primary-400);
+}
+
+.timeline-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.timeline-item-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.item-spot-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  word-break: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.35;
+  flex: 1 1 180px;
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
+}
+.icon-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #ef4444;
+}
+
+.item-note-input {
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border-light);
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  color: var(--text-sub);
+  resize: vertical;
+  min-height: 48px;
+}
+body.theme-starry .item-note-input {
+  background: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+}
+.item-note-input:focus {
+  border-color: var(--primary-400);
+  outline: none;
+  background: var(--bg-card);
+}
+
+.timeline-time-input {
+  width: 145px !important;
+  min-width: 140px !important;
+  padding: 0.35rem 0.65rem !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  color: var(--accent-amber) !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--radius-sm) !important;
+  outline: none;
+  transition: var(--transition-fast);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+}
+.timeline-time-input:focus {
+  border-color: var(--primary-500) !important;
+  box-shadow: 0 0 0 3px rgba(45, 138, 99, 0.2) !important;
+}
+body.theme-starry .timeline-time-input {
+  color: #fde047 !important;
+  background: rgba(30, 41, 59, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.item-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  align-items: center;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--primary-50);
+  color: var(--text-sub);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid var(--border-light);
+}
+.meta-pill strong {
+  color: var(--primary-700);
+}
+body.theme-starry .meta-pill {
+  background: rgba(30, 41, 59, 0.75);
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+body.theme-starry .meta-pill strong {
+  color: #93c5fd;
+}
+
+.empty-timeline {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+  color: var(--text-muted);
+}
+.empty-timeline-icon {
+  font-size: 3.2rem;
+  margin-bottom: 1rem;
+  animation: floatOrb 4s ease-in-out infinite alternate;
+}
+
+/* 側邊面板 */
+.planner-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sidebar-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem;
+}
+.sidebar-card h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.budget-item-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.55rem 0;
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  border-bottom: 1px dashed var(--border-light);
+}
+.budget-total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.9rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary-600);
+}
+
+/* 景點探索庫 */
+.explorer-filters-bar {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-glass);
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.filter-group-label {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  min-width: 70px;
+}
+
+.filter-btn {
+  padding: 0.45rem 1.1rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-light);
+  background: var(--bg-card-glass);
+  color: var(--text-sub);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.filter-btn:hover {
+  background: var(--primary-50);
+  border-color: var(--primary-300);
+  color: var(--primary-600);
+}
+.filter-btn.active {
+  background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+  color: var(--text-white);
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(28, 107, 76, 0.25);
+}
+
+.search-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+.search-input-wrapper input {
+  width: 100%;
+  padding: 0.8rem 1rem 0.8rem 3rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.95rem;
+  outline: none;
+  transition: var(--transition-fast);
+}
+.search-input-wrapper input:focus {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 4px rgba(45, 138, 99, 0.15);
+}
+.search-icon {
+  position: absolute;
+  left: 1.1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.spots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.8rem;
+}
+
+.spot-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-normal);
+  position: relative;
+}
+.spot-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary-400);
+}
+
+.spot-card-img-wrapper {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+.spot-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.spot-card:hover .spot-card-img {
+  transform: scale(1.08);
+}
+
+.spot-region-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(6, 36, 25, 0.8);
+  backdrop-filter: blur(8px);
+  color: #a7f3d0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.spot-rating-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--accent-amber);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.spot-card-body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.spot-card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.spot-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+.spot-tag {
+  font-size: 0.75rem;
+  background: var(--primary-50);
+  color: var(--primary-600);
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+.spot-card-desc {
+  font-size: 0.88rem;
+  color: var(--text-sub);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.spot-card-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-light);
+  padding-top: 0.8rem;
+  margin-top: auto;
+  margin-bottom: 1rem;
+}
+.spot-card-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+/* 地圖全景 */
+.map-view-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  height: 620px;
+  position: relative;
+}
+#leaflet-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.map-floating-panel {
+  position: absolute;
+  bottom: 24px;
+  left: 20px;
+  z-index: 500;
+  background: var(--bg-card-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.2rem;
+  box-shadow: var(--shadow-lg);
+  max-width: 280px;
+  pointer-events: none;
+}
+body.theme-starry .map-floating-panel {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+body.theme-starry .map-floating-panel h4 {
+  color: #ffffff !important;
+}
+body.theme-starry .map-floating-panel p {
+  color: #cbd5e1 !important;
+}
+
+.leaflet-control-layers {
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-md) !important;
+  border: 1px solid var(--border-glass) !important;
+  background: var(--bg-card-glass) !important;
+  backdrop-filter: blur(12px) !important;
+  font-family: inherit !important;
+  font-size: 0.88rem !important;
+  padding: 8px 12px !important;
+}
+.leaflet-control-layers-base label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 4px 0 !important;
+  cursor: pointer !important;
+  font-weight: 500 !important;
+  color: var(--text-main) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-xl) !important;
+  padding: 4px !important;
+  border: 1px solid var(--border-glass) !important;
+}
+.leaflet-popup-content {
+  margin: 10px !important;
+}
+
+/* 推薦經典路線與預算提醒 */
+.preset-budget-alert {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-left: 5px solid var(--accent-gold);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.6rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.preset-budget-alert-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+  background: var(--accent-gold-light);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.preset-budget-alert-body h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.35rem;
+}
+.preset-budget-alert-body p {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  line-height: 1.6;
+}
+
+body.theme-starry .preset-budget-alert {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(255, 255, 255, 0.18);
+  border-left-color: #fde047;
+}
+body.theme-starry .preset-budget-alert-body h4 {
+  color: #fde047 !important;
+}
+body.theme-starry .preset-budget-alert-body p {
+  color: #cbd5e1 !important;
+}
+body.theme-starry .preset-budget-alert-icon {
+  background: rgba(245, 158, 11, 0.2);
+}
+
+.presets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 1.8rem;
+}
+
+.preset-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  padding: 1.8rem;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-normal);
+  position: relative;
+}
+.preset-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary-400);
+}
+
+.preset-badge {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: var(--accent-gold-light);
+  color: var(--accent-amber);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+}
+.preset-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.4rem;
+  padding-right: 4.5rem;
+}
+.preset-theme {
+  font-size: 0.88rem;
+  color: var(--primary-500);
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.preset-desc {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  margin-bottom: 1.2rem;
+  line-height: 1.6;
+}
+
+.preset-days-summary {
+  background: var(--bg-card-glass);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border: 1px solid var(--border-light);
+}
+.preset-day-preview-item {
+  font-size: 0.85rem;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 工具箱 */
+.tools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.8rem;
+}
+@media (max-width: 860px) {
+  .tools-grid { grid-template-columns: 1fr; }
+}
+
+.tool-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  padding: 1.8rem;
+}
+.tool-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border-light);
+}
+.tool-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--primary-50);
+  color: var(--primary-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+.tool-card-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.checklist-group { margin-bottom: 1.2rem; }
+.checklist-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.6rem;
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  font-size: 0.9rem;
+  color: var(--text-sub);
+}
+.check-item:hover { background: var(--primary-50); }
+.check-item input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary-600);
+  cursor: pointer;
+}
+.check-item.checked {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.weather-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.weather-table th, .weather-table td {
+  padding: 0.8rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.88rem;
+}
+.weather-table th { color: var(--text-muted); font-weight: 600; }
+.temp-pill {
+  display: inline-block;
+  background: var(--accent-blue-light);
+  color: var(--accent-blue);
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+}
+
+/* Modal 對話框 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(6, 36, 25, 0.65);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.active { display: flex; }
+
+.modal-content {
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-glass);
+  max-width: 580px;
+  width: 100%;
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: scaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.modal-header {
+  padding: 1.4rem 1.8rem;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-header h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.modal-body {
+  padding: 1.8rem;
+  overflow-y: auto;
+}
+.modal-footer {
+  padding: 1.2rem 1.8rem;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  background: var(--bg-card-glass);
+}
+
+/* Toast 提示 */
+.toast-container {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.toast {
+  background: #0d3827;
+  color: #ffffff;
+  padding: 0.85rem 1.4rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  animation: slideInRight 0.3s ease;
+  border-left: 4px solid var(--accent-gold);
+}
+
+body.theme-starry .toast {
+  background: rgba(15, 23, 42, 0.92) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-left: 4px solid #60a5fa !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.theme-sunrise .toast {
+  background: #451a03;
+  color: #ffffff;
+  border-left: 4px solid #ea580c;
+}
+
+/* 暗空星河主題全域高對比度文字與元件 */
+body.theme-starry h1,
+body.theme-starry h2,
+body.theme-starry h3,
+body.theme-starry h4,
+body.theme-starry h5,
+body.theme-starry .spot-card-title,
+body.theme-starry .preset-title,
+body.theme-starry .timeline-header h3,
+body.theme-starry .sidebar-card h4,
+body.theme-starry .tool-card-header h3,
+body.theme-starry .modal-header h3,
+body.theme-starry .plan-title-input {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+body.theme-starry .spot-card-desc,
+body.theme-starry .preset-desc,
+body.theme-starry .modal-body p {
+  color: #cbd5e1 !important;
+}
+
+body.theme-starry .spot-tag {
+  background: rgba(59, 130, 246, 0.22) !important;
+  color: #93c5fd !important;
+  border: 1px solid rgba(147, 197, 253, 0.3) !important;
+}
+
+body.theme-starry .filter-group-label {
+  color: #93c5fd !important;
+}
+
+body.theme-starry .filter-btn {
+  background: rgba(30, 41, 59, 0.75) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+body.theme-starry .filter-btn:hover {
+  background: rgba(59, 130, 246, 0.3) !important;
+  color: #ffffff !important;
+  border-color: #60a5fa !important;
+}
+body.theme-starry .filter-btn.active {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4) !important;
+}
+
+body.theme-starry .checklist-title {
+  color: #60a5fa !important;
+}
+body.theme-starry .check-item {
+  color: #e2e8f0 !important;
+}
+body.theme-starry .check-item:hover {
+  background: rgba(59, 130, 246, 0.15) !important;
+}
+
+body.theme-starry .weather-table th {
+  color: #93c5fd !important;
+  border-bottom-color: rgba(255, 255, 255, 0.15) !important;
+}
+body.theme-starry .weather-table td {
+  color: #f1f5f9 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.theme-starry .budget-item-row {
+  color: #e2e8f0 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+body.theme-starry .budget-item-row strong {
+  color: #fde047 !important;
+}
+body.theme-starry .budget-total-row {
+  color: #60a5fa !important;
+}
+body.theme-starry #budget-total {
+  color: #fde047 !important;
+  font-size: 1.3rem !important;
+  font-weight: 800 !important;
+}
+
+body.theme-starry .search-input-wrapper input {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+body.theme-starry .search-input-wrapper input::placeholder {
+  color: #94a3b8 !important;
+}
+
+body.theme-starry .preset-days-summary {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+body.theme-starry .preset-day-preview-item {
+  color: #e2e8f0 !important;
+}
+body.theme-starry .preset-day-preview-item strong {
+  color: #60a5fa !important;
+}
+
+body.theme-starry .modal-content {
+  background: rgba(15, 23, 42, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+body.theme-starry .modal-footer {
+  background: rgba(15, 23, 42, 0.9) !important;
+  border-top-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+body.theme-starry .icon-btn {
+  color: #94a3b8 !important;
+}
+body.theme-starry .icon-btn:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Print */
+@media print {
+  .ambient-background, #fireflies-canvas, .hero, .nav-tabs, .btn, .icon-btn, .modal-overlay, .toast-container, .main-nav-container {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  .app-container {
+    padding: 0;
+    max-width: 100%;
+  }
+  .planner-layout {
+    grid-template-columns: 1fr;
+  }
+  .timeline-card, .sidebar-card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+  }
+}
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Background & Particle Canvas 光影與螢火背景層 -->
+  <div class="ambient-background">
+    <div class="topo-pattern"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+  <canvas id="fireflies-canvas"></canvas>
+
+  <!-- Hero Section 頂部橫幅 -->
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-top-bar">
+        <div class="hero-badge">
+          <span>🌲 探索台灣之心 · 雲端山巒與碧綠湖泊</span>
+        </div>
+
+        <!-- 主題氛圍切換器 -->
+        <div class="theme-switch-group" title="切換背景氛圍主題">
+          <button class="theme-btn active" data-theme="emerald">🌿 晨曦茶園</button>
+          <button class="theme-btn" data-theme="starry">🌌 暗空星河</button>
+          <button class="theme-btn" data-theme="sunrise">🌅 日月晨光</button>
+        </div>
+      </div>
+
+      <h1 class="hero-title">南投山林漫遊 <span>行程規劃師</span></h1>
+      <p class="hero-subtitle">
+        從日月潭晨曦水上騎行，到清境雲海高山草原、合歡山暗空星河與溪頭柳杉森林浴。自由排定專屬時程，輕鬆計算旅行預算！
+      </p>
+
+      <div class="hero-stats-row">
+        <div class="stat-pill">
+          <span>📅 當前規劃：</span>
+          <strong id="total-days-count">3 天行程</strong>
+        </div>
+        <div class="stat-pill">
+          <span>📍 已安排景點：</span>
+          <strong id="total-spots-count">9 個景點</strong>
+        </div>
+        <div class="stat-pill">
+          <span>💰 預估總支出：</span>
+          <strong id="est-cost-pill">約 NT$ 5,200</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- 山巒流線波浪曲線 -->
+    <div class="hero-mountain-curve">
+      <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path d="M0,0 C150,90 350,-40 500,45 C650,130 900,10 1200,60 L1200,120 L0,120 Z" class="shape-fill"></path>
+      </svg>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs 主導航頁籤 -->
+  <div class="main-nav-container">
+    <nav class="nav-tabs" aria-label="主要導航">
+      <button class="nav-tab-btn active" data-tab="planner-view">
+        <span>📝 行程時間軸</span>
+      </button>
+      <button class="nav-tab-btn" data-tab="explorer-view">
+        <span>🧭 景點美食庫</span>
+      </button>
+      <button class="nav-tab-btn" data-tab="map-view">
+        <span>🗺️ 全景互動地圖</span>
+      </button>
+      <button class="nav-tab-btn" data-tab="presets-view">
+        <span>✨ 推薦經典路線</span>
+      </button>
+      <button class="nav-tab-btn" data-tab="tools-view">
+        <span>🧰 行李清單與攻略</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Main Container 主內容區 -->
+  <main class="app-container">
+
+    <!-- 頁籤 1: 行程規劃編輯器 (Planner View) -->
+    <section id="planner-view" class="tab-pane active">
+      <div class="planner-layout">
+        
+        <!-- 左側行程主面板 -->
+        <div class="planner-main">
+          
+          <div class="planner-header-bar">
+            <div class="plan-title-wrapper">
+              <label for="plan-title-input" class="plan-title-label">✏️ 行程主題名稱：</label>
+              <input type="text" id="plan-title-input" class="plan-title-input" value="日月潭+清境農場 經典山湖三日遊" placeholder="點擊輸入您的自訂行程名稱...">
+            </div>
+            <div class="plan-actions-group">
+              <button class="btn btn-outline btn-sm" id="btn-add-custom-item">➕ 自訂景點</button>
+              <button class="btn btn-outline btn-sm" id="btn-export-plan">📁 匯出檔案</button>
+              <button class="btn btn-outline btn-sm" id="btn-import-plan">📥 匯入</button>
+              <input type="file" id="import-file-input" accept=".json" style="display: none;">
+              <button class="btn btn-outline btn-sm" id="btn-print-plan">🖨️ 列印/PDF</button>
+              <button class="btn btn-outline btn-sm" style="color: #ef4444;" id="btn-reset-plan">🔄 重設</button>
+            </div>
+          </div>
+
+          <!-- 天數切換 Chip -->
+          <div class="day-selector-bar" id="day-selector-bar">
+            <!-- 動態渲染天數 -->
+          </div>
+
+          <!-- 時間軸卡片 -->
+          <div class="timeline-card">
+            <div class="timeline-header">
+              <h3 id="current-day-title">Day 1 行程安排</h3>
+              <span style="font-size: 0.85rem; color: var(--text-muted);">可自由調整時間、備註或排序</span>
+            </div>
+            
+            <div class="timeline-list" id="timeline-list">
+              <!-- 動態渲染當天行程項目 -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 右側統計與快速工具面板 -->
+        <aside class="planner-sidebar">
+          
+          <!-- 預算統計卡片 -->
+          <div class="sidebar-card">
+            <h4>📊 旅費預算估算</h4>
+            <div id="budget-breakdown">
+              <!-- 動態渲染費用結構 -->
+            </div>
+            <div class="budget-total-row">
+              <span>整趟總預估支出</span>
+              <span id="budget-total">NT$ 5,200</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.8rem; line-height: 1.4;">
+              * 包含門票、體驗、住宿預估與每日餐費餐飲標準試算。
+            </p>
+          </div>
+
+          <!-- 快速導引卡片 -->
+          <div class="sidebar-card">
+            <h4>💡 行程規劃小撇步</h4>
+            <ul style="font-size: 0.88rem; color: var(--text-sub); line-height: 1.6; padding-left: 1.2rem;">
+              <li>山路行車蜿蜒，每個景點間建議預留 <strong>40~60 分鐘</strong> 車程。</li>
+              <li>合歡山武嶺停車位有限，建議於 <strong>上午 07:00 前</strong> 抵達最佳。</li>
+              <li>想更換整套行程？可至「推薦經典路線」一鍵套用！</li>
+            </ul>
+          </div>
+
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- 頁籤 2: 景點美食庫 (Attractions Explorer) -->
+    <section id="explorer-view" class="tab-pane">
+      <div class="explorer-filters-bar">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="spot-search-input" placeholder="搜尋南投景點、美食、地標（如：向山自行車道、清境綿羊、Feeling18...）">
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-group-label">📍 地區：</span>
+          <div id="region-filters" style="display: flex; gap: 0.4rem; flex-wrap: wrap;"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-group-label">🏷️ 類別：</span>
+          <div id="category-filters" style="display: flex; gap: 0.4rem; flex-wrap: wrap;"></div>
+        </div>
+      </div>
+
+      <div class="spots-grid" id="spots-grid">
+        <!-- 動態渲染景點卡片 -->
+      </div>
+    </section>
+
+    <!-- 頁籤 3: 全景互動地圖 (Map View) -->
+    <section id="map-view" class="tab-pane">
+      <div class="map-view-card">
+        <div id="leaflet-map"></div>
+        <div class="map-floating-panel">
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--primary-900); margin-bottom: 0.4rem;">🗺️ 南投旅遊地圖</h4>
+          <p style="font-size: 0.8rem; color: var(--text-sub); line-height: 1.4;">
+            點擊地圖上的標記圖釘，可查看景點評分與快速加入行程規劃！右上角可切換衛星或地形圖。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 頁籤 4: 推薦經典路線 (Preset Itineraries) -->
+    <section id="presets-view" class="tab-pane">
+      <div style="margin-bottom: 1.5rem; text-align: center;">
+        <h2 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.4rem;">精選南投熱門主題路線</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">由在地達人推薦的經典行程，可一鍵載入至時間軸並自由增減</p>
+      </div>
+
+      <!-- 預算試算說明與提醒卡片 -->
+      <div class="preset-budget-alert">
+        <div class="preset-budget-alert-icon">💡</div>
+        <div class="preset-budget-alert-body">
+          <h4>💰 旅費預算試算與差異說明</h4>
+          <p>
+            • <strong>卡片上的【每人平均預算】</strong>：是以 <strong>2人同行分攤雙人房住宿 + 門票體驗 + 三餐在地美食 + 交通油資</strong> 計算的每人基本支出。<br>
+            • <strong>時間軸側邊欄【總預估支出】</strong>：是包含 <strong>整間客房全額費用 (NT$ 2,600/晚) + 所有自選景點門票</strong> 的整趟行程總花費。若多人出遊分攤房間，每人實付花費將大幅降低！
+          </p>
+        </div>
+      </div>
+
+      <div class="presets-grid" id="presets-grid">
+        <!-- 動態渲染預設行程範本 -->
+      </div>
+    </section>
+
+    <!-- 頁籤 5: 旅行工具箱 (Tools & Packing View) -->
+    <section id="tools-view" class="tab-pane">
+      <div class="tools-grid">
+        
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🎒</div>
+            <div>
+              <h3>南投出遊必備行李清單</h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted);">勾選項目將自動儲存於瀏覽器</p>
+            </div>
+          </div>
+          <div id="packing-checklist-container">
+            <!-- 動態渲染行李 Checkbox -->
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">⛅</div>
+            <div>
+              <h3>南投各區海拔與氣候指南</h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted);">高海拔地區溫差顯著，請做好保暖準備</p>
+            </div>
+          </div>
+
+          <table class="weather-table">
+            <thead>
+              <tr>
+                <th>地區 (海拔)</th>
+                <th>均溫範圍</th>
+                <th>穿搭建議</th>
+              </tr>
+            </thead>
+            <tbody id="weather-guide-body">
+              <!-- 動態渲染天氣指南 -->
+            </tbody>
+          </table>
+
+          <div style="margin-top: 1.8rem;">
+            <div class="tool-card-header" style="margin-bottom: 1rem; padding-bottom: 0.4rem;">
+              <div class="tool-card-icon" style="background: var(--accent-gold-light); color: var(--accent-amber);">🚗</div>
+              <div>
+                <h3>交通出遊重點攻略</h3>
+              </div>
+            </div>
+            <div id="traffic-tips-container">
+              <!-- 動態渲染交通小撇步 -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal 景點詳情對話框 -->
+  <div class="modal-overlay" id="spot-modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">景點名稱</h3>
+        <button class="icon-btn" id="modal-close-btn" style="font-size: 1.2rem;">✖</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- 動態填入詳情 -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="window.app.closeModal()">關閉</button>
+        <button class="btn btn-primary" id="modal-add-btn">➕ 加入至當前行程</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Master Application Script -->
+  <script>
+// ==========================================================================
+// 1. 南投景點、美食、推薦行程與旅行實用資料庫
+// ==========================================================================
+const NANTOU_DATA = {
+  regions: [
+    { id: 'all', name: '全部區域' },
+    { id: 'sunmoonlake', name: '日月潭 / 魚池' },
+    { id: 'cingjing', name: '清境 / 仁愛' },
+    { id: 'hehuanshan', name: '合歡山 / 奧萬大' },
+    { id: 'puli', name: '埔里市區' },
+    { id: 'xitou', name: '溪頭 / 杉林溪 / 鹿谷' },
+    { id: 'jiji', name: '集集 / 車埕 / 水里' }
+  ],
+  categories: [
+    { id: 'all', name: '全部類別', icon: '🌟' },
+    { id: 'nature', name: '湖光山色', icon: '🌲' },
+    { id: 'food', name: '在地美食', icon: '🍜' },
+    { id: 'photo', name: '網美打卡', icon: '📸' },
+    { id: 'family', name: '親子休閒', icon: '🐑' },
+    { id: 'hiking', name: '步道登山', icon: '🥾' },
+    { id: 'culture', name: '人文手作', icon: '🍵' }
+  ],
+  spots: [
+    {
+      id: 'sml-bikeway',
+      name: '日月潭水上自行車道',
+      region: 'sunmoonlake',
+      category: 'nature',
+      tags: ['CNN評選全球最美', '租單車', '向山遊客中心'],
+      rating: 4.8,
+      stayMinutes: 120,
+      costEstimate: 200,
+      coordinates: [23.8522, 120.9015],
+      address: '南投縣魚池鄉中山路599號',
+      openHours: '全天開放（租車店 08:00-17:30）',
+      description: '架空於湖面上的夢幻自行車道，沿途經過永結同心橋、向山落羽松、水社壩，湖光山色倒影如詩如畫。',
+      tips: '建議清晨或傍晚騎乘，避開正午豔陽，向山遊客中心清水模建築為極佳拍照點。',
+      image: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'sml-cablecar',
+      name: '日月潭纜車 & 伊達邵老街',
+      region: 'sunmoonlake',
+      category: 'food',
+      tags: ['俯瞰全潭', '原住民美食', '紅茶蛋捲'],
+      rating: 4.7,
+      stayMinutes: 150,
+      costEstimate: 350,
+      coordinates: [23.8495, 120.9298],
+      address: '南投縣魚池鄉中正路102號',
+      openHours: '10:00 - 16:00 (假日 09:30 - 16:30)',
+      description: '搭乘透明水晶車廂鳥瞰米其林三星級湖景，下山順遊伊達邵老街品嚐山豬肉香腸、總統魚酥捲、台茶18號紅玉紅茶。',
+      tips: '購買纜車+遊湖船套票最划算；伊達邵老街飯飯雞翅與豆干刈包必吃！',
+      image: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'cingjing-farm',
+      name: '清境農場青青草原',
+      region: 'cingjing',
+      category: 'family',
+      tags: ['綿羊秀', '馬術秀', '高空觀景步道'],
+      rating: 4.8,
+      stayMinutes: 180,
+      costEstimate: 200,
+      coordinates: [24.0583, 121.1628],
+      address: '南投縣仁愛鄉仁和路170號',
+      openHours: '08:00 - 17:00',
+      description: '台灣的小瑞士，綿延無際的翠綠高山草原，可愛的柯麗黛綿羊成群結隊穿梭，搭配歐式城堡建築宛如置身歐洲。',
+      tips: '綿羊秀假日 09:30/14:30 各一場；高海拔日夜溫差大，記得洋蔥式穿搭與防曬。',
+      image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'cingjing-skywalk',
+      name: '清境高空觀景步道',
+      region: 'cingjing',
+      category: 'nature',
+      tags: ['全台最高步道', '無障礙設計', '群山環繞'],
+      rating: 4.6,
+      stayMinutes: 90,
+      costEstimate: 50,
+      coordinates: [24.0538, 121.1575],
+      address: '南投縣仁愛鄉仁和路186-1號',
+      openHours: '08:00 - 16:30',
+      description: '海拔約1700~2000公尺，全長約1.68公里，遠眺中央山脈奇萊山與合歡群峰壯麗山陵線。',
+      tips: '建議從蝴蝶園端往青青草原端慢走，拍照順光且視野開闊。',
+      image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'hehuanshan-wuling',
+      name: '合歡山武嶺 & 主峰步道',
+      region: 'hehuanshan',
+      category: 'hiking',
+      tags: ['台灣公路最高點', '暗空公園觀星', '新手百岳'],
+      rating: 4.9,
+      stayMinutes: 150,
+      costEstimate: 0,
+      coordinates: [24.1371, 121.2758],
+      address: '南投縣仁愛鄉台14甲線31.5K',
+      openHours: '24小時開放（注意夜間管制與天候）',
+      description: '海拔3275公尺的武嶺是台灣公路之巔！合歡主峰步道坡度和緩，沿途視野遼闊，是欣賞雲海、銀河星空與高山杜鵑的聖地。',
+      tips: '注意高山症預防，山上氣溫通常比平地低15度以上，需備禦寒衣物與雨具。',
+      image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'aowanda',
+      name: '奧萬大國家森林遊樂區',
+      region: 'hehuanshan',
+      category: 'nature',
+      tags: ['楓葉故鄉', '奧萬大吊橋', '瀑布芬多精'],
+      rating: 4.6,
+      stayMinutes: 200,
+      costEstimate: 200,
+      coordinates: [23.9535, 121.1793],
+      address: '南投縣仁愛鄉親愛村大安路153號',
+      openHours: '08:00 - 17:00',
+      description: '秋冬賞楓第一首選，園區擁有壯觀的奧萬大吊橋、飛瀑森林與雙瀑，春夏亦有滿山綠意與豐富鳥類生態。',
+      tips: '秋冬賞楓旺季需提早出發避開車潮；步行至吊橋來回約需2.5小時，請穿著舒適健走鞋。',
+      image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'xitou-forest',
+      name: '溪頭自然教育園區 & 大學池',
+      region: 'xitou',
+      category: 'nature',
+      tags: ['孟宗竹林', '空中走廊', '森林療癒'],
+      rating: 4.7,
+      stayMinutes: 240,
+      costEstimate: 220,
+      coordinates: [23.6738, 120.7967],
+      address: '南投縣鹿谷鄉森林巷9號',
+      openHours: '07:00 - 17:00',
+      description: '三面環山的避暑勝地，擁有高聳筆直的柳杉林、神木、拱型竹造大學池與距地面約22公尺的空中走廊。',
+      tips: '建議早晨入園享受最高負離子與芬多精，沿途有野生松鼠與鳥類出沒。',
+      image: 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'sunlinksea',
+      name: '杉林溪森林生態渡假園區',
+      region: 'xitou',
+      category: 'nature',
+      tags: ['松瀧岩瀑布', '黃金水杉林', '繡球花季'],
+      rating: 4.8,
+      stayMinutes: 240,
+      costEstimate: 300,
+      coordinates: [23.6307, 120.7938],
+      address: '南投縣竹山鎮大鞍里溪山路6號',
+      openHours: '07:00 - 21:00',
+      description: '四季皆有不同風貌的高山生態仙境，松瀧岩瀑布氣勢磅礡，九九吊橋宛若世外桃源，秋冬水杉染金更是如夢似幻。',
+      tips: '園區內有接駁車可搭乘至松瀧岩瀑布，節省體力並可慢慢健行下山。',
+      image: 'https://images.unsplash.com/photo-1542332213-9b5a5a3fad35?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'monster-village',
+      name: '妖怪森林渡假村 (溪頭妖怪村)',
+      region: 'xitou',
+      category: 'photo',
+      tags: ['日式鳥居', '枯麻八豆', '咬人貓麵包'],
+      rating: 4.3,
+      stayMinutes: 90,
+      costEstimate: 100,
+      coordinates: [23.6739, 120.7979],
+      address: '南投縣鹿谷鄉興產路2-3號',
+      openHours: '全天開放（商圈約 10:00 - 19:00）',
+      description: '充滿濃厚日式風情與童趣傳奇的文創商圈，紅色鳥居、懸掛燈籠、特色木屋與各種萌趣妖怪雕塑。',
+      tips: '久保田烘焙坊「咬人貓麵包」每日限量出爐，想買建議先看好出爐時間排隊！',
+      image: 'https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'puli-conas',
+      name: 'Cona\'s 妮娜巧克力夢想城堡',
+      region: 'puli',
+      category: 'photo',
+      tags: ['霍格華茲風', '歐洲古堡', '免費宮廷服體驗'],
+      rating: 4.6,
+      stayMinutes: 100,
+      costEstimate: 200,
+      coordinates: [23.9463, 120.9238],
+      address: '南投縣埔里鎮桃米里桃米巷32號',
+      openHours: '10:00 - 17:30',
+      description: '宛如走進哈利波特霍格華茲魔法城堡！古典歐式巴洛克建築，提供免費宮廷禮服變裝拍照與世界金牌手工巧克力試吃。',
+      tips: '門票可折抵部分消費與DIY課程，城堡外花園拍照非常出片。',
+      image: 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'puli-paper-dome',
+      name: '桃米生態村 & 紙教堂 Paper Dome',
+      region: 'puli',
+      category: 'culture',
+      tags: ['綠色生態', '紙管建築', '螢火蟲季'],
+      rating: 4.4,
+      stayMinutes: 90,
+      costEstimate: 50,
+      coordinates: [23.9419, 120.9272],
+      address: '南投縣埔里鎮桃米巷52-12號',
+      openHours: '09:30 - 17:30 (每週三公休)',
+      description: '由58根紙管構築而成的溫暖教堂，象徵災後重生與社區營造，周邊生態池荷花盛開，夏夜更可預約夜間賞蛙賞螢。',
+      tips: '傍晚點燈後的紙教堂水中倒影十分浪漫，適合順路品嚐桃米在地野菜料理。',
+      image: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'puli-hujishan',
+      name: '虎頭山飛行場 & 埔里夜景',
+      region: 'puli',
+      category: 'photo',
+      tags: ['飛行傘體驗', '360度盆地全景', '百萬夕陽夜景'],
+      rating: 4.7,
+      stayMinutes: 80,
+      costEstimate: 0,
+      coordinates: [23.9712, 120.9856],
+      address: '南投縣埔里鎮中山路一段433巷100-1號',
+      openHours: '24小時開放',
+      description: '南投最知名的飛行傘起飛場地，居高臨下俯瞰整個埔里盆地，黃昏時夕陽染紅天際，入夜後萬家燈火璀璨動人。',
+      tips: '山頂風大，傍晚前往記得帶薄外套，有景觀咖啡廳可坐下來喝茶賞景。',
+      image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'puli-food-18c',
+      name: 'Feeling18 (18度C巧克力工房)',
+      region: 'puli',
+      category: 'food',
+      tags: ['義式手工冰淇淋', '生吐司', '奉茶奉咖啡'],
+      rating: 4.7,
+      stayMinutes: 60,
+      costEstimate: 150,
+      coordinates: [23.9634, 120.9751],
+      address: '南投縣埔里鎮慈恩街20號',
+      openHours: '10:00 - 19:00',
+      description: '埔里必訪人氣名店！除了招牌生巧克力，義式Gelato冰淇淋多達數十種天然口味，還有排隊秒殺的香軟生吐司。',
+      tips: '現場提供免費冷泡茶或現煮咖啡，可在休息區邊品嚐冰淇淋邊享受午後時光。',
+      image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'jiji-station',
+      name: '集集火車站 & 綠色隧道',
+      region: 'jiji',
+      category: 'culture',
+      tags: ['百年檜木古蹟', '樟樹綠隧單車', '鐵道懷舊'],
+      rating: 4.5,
+      stayMinutes: 120,
+      costEstimate: 100,
+      coordinates: [23.8294, 120.7844],
+      address: '南投縣集集鎮民生路75號',
+      openHours: '全天開放',
+      description: '建於1933年的純檜木日式老車站，周邊綠意盎然的樟樹綠色隧道全長4.5公里，騎乘單車穿梭其間微風徐徐極為舒暢。',
+      tips: '站前可租借自行車或電動車；順道品嚐集集在地名產「香蕉酥」與「香蕉蛋捲」。',
+      image: 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'checheng-wood',
+      name: '車埕木業展示館 & 車埕貯木池',
+      region: 'jiji',
+      category: 'culture',
+      tags: ['最後的火車站', '水上茶屋', '木工DIY'],
+      rating: 4.7,
+      stayMinutes: 150,
+      costEstimate: 150,
+      coordinates: [23.8329, 120.8661],
+      address: '南投縣水里鄉民權巷110-2號',
+      openHours: '09:00 - 17:30',
+      description: '集集支線鐵道的終點站，群山環抱被譽為「最美麗的秘密小鎮」。綠波粼粼的貯木池環湖步道楓樹落羽松倒映，日式木屋茶館氛圍極佳。',
+      tips: '推薦在「隱茶 STEAM」池畔茶館坐下喝杯高山烏龍；並體驗親手製作木工小板凳或鐵道便當盒。',
+      image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'lugu-tea-garden',
+      name: '鹿谷大崙山銀杏森林 & 茶園雲海',
+      region: 'xitou',
+      category: 'nature',
+      tags: ['東南亞最大銀杏林', '高山烏龍茶', '雲海琉璃光'],
+      rating: 4.7,
+      stayMinutes: 120,
+      costEstimate: 150,
+      coordinates: [23.6821, 120.7634],
+      address: '南投縣鹿谷鄉羊彎巷800-1號',
+      openHours: '09:00 - 15:00 (天黑前建議下山)',
+      description: '海拔1500公尺的大崙山茶園，梯田茶園與銀杏樹交織，秋天金黃一片，午後常有壯麗雲海湧現，視野極其震撼。',
+      tips: '山路較窄會車需慢行，建議中午前上山視野最佳，可享用銀杏野菜養生火鍋。',
+      image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80'
+    }
+  ],
+
+  // 預設經典行程範本
+  presetPlans: [
+    {
+      id: 'plan-3d-classic',
+      name: '日月潭+清境農場 經典山湖三日遊',
+      badge: '熱門首選',
+      daysCount: 3,
+      theme: '湖光山色 × 歐風草原 × 埔里手作',
+      perPersonBudget: 4800,
+      totalRoomBudget: 9600,
+      estimatedBudget: 4800,
+      description: '第一次去南投的最佳路線！涵蓋日月潭環潭單車、清境綿羊秀、城堡巧克力手作與埔里在地美食。',
+      days: [
+        {
+          dayNumber: 1,
+          title: 'Day 1：抵達南投 → 埔里風情與城堡魔法',
+          items: [
+            { spotId: 'puli-conas', time: '10:30', note: '參觀妮娜巧克力城堡，換裝宮廷服拍照並品嚐金牌巧克力' },
+            { spotId: 'puli-food-18c', time: '12:30', note: '午餐周邊美食 + 享用Feeling18手工義式冰淇淋與生吐司' },
+            { spotId: 'puli-paper-dome', time: '14:30', note: '漫步桃米生態村與紙教堂，感受綠色永續生活' },
+            { spotId: 'puli-hujishan', time: '16:45', note: '登上虎頭山欣賞埔里盆地夕陽與晚霞，夜宿埔里或清境' }
+          ]
+        },
+        {
+          dayNumber: 2,
+          title: 'Day 2：漫步雲端清境 → 羊咩咩高空步道',
+          items: [
+            { spotId: 'cingjing-farm', time: '09:00', note: '青青草原與綿羊親密互動，觀看精彩羊毛剪毛秀與馬術表演' },
+            { spotId: 'cingjing-skywalk', time: '13:30', note: '走在海拔近2000公尺高空景觀步道，飽覽中央山脈連峰' },
+            { spotId: 'hehuanshan-wuling', time: '16:00', note: '順遊公路最高點武嶺，欣賞壯麗雲海與合歡山夕照，夜間觀星' }
+          ]
+        },
+        {
+          dayNumber: 3,
+          title: 'Day 3：世界級日月潭湖畔單車＆老街巡禮',
+          items: [
+            { spotId: 'sml-bikeway', time: '08:30', note: '清晨自向山遊客中心出發，騎乘CNN最美水上自行車道' },
+            { spotId: 'sml-cablecar', time: '11:30', note: '搭乘日月潭纜車俯瞰湖景，於伊達邵老街大啖山豬肉酥捲美食' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'plan-2d-forest',
+      name: '溪頭+車埕 森林芬多精慢活二日遊',
+      badge: '養生療癒',
+      daysCount: 2,
+      theme: '千年神木 × 茶香梯田 × 鐵道懷舊',
+      perPersonBudget: 2800,
+      totalRoomBudget: 5600,
+      estimatedBudget: 2800,
+      description: '大口呼吸芬多精！適合放慢腳步、享受山林微風、漫遊古老鐵道小鎮與茶園品茗。',
+      days: [
+        {
+          dayNumber: 1,
+          title: 'Day 1：溪頭森林浴 → 日式妖怪村探險',
+          items: [
+            { spotId: 'xitou-forest', time: '09:30', note: '漫步柳杉林海、走訪大學池與22公尺空中走廊大口深呼吸' },
+            { spotId: 'monster-village', time: '14:30', note: '參觀妖怪村日式造景，品嚐剛出爐熱騰騰咬人貓麵包' },
+            { spotId: 'lugu-tea-garden', time: '16:30', note: '登上大崙山觀景台眺望銀杏茶園雲海，品嚐在地高山烏龍茶' }
+          ]
+        },
+        {
+          dayNumber: 2,
+          title: 'Day 2：鐵道慢時光 → 車埕木業懷舊風情',
+          items: [
+            { spotId: 'jiji-station', time: '09:30', note: '走訪八十年歷史檜木集集車站，綠色隧道騎單車' },
+            { spotId: 'checheng-wood', time: '13:00', note: '漫遊車埕貯木池水上茶屋、體驗手作木工與木桶鐵道便當' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'plan-2d-starry',
+      name: '合歡山百岳星空 × 杉林溪秘境二日遊',
+      badge: '健行攝影',
+      daysCount: 2,
+      theme: '暗空公園銀河 × 雲海日出 × 壯麗瀑布',
+      perPersonBudget: 3200,
+      totalRoomBudget: 6400,
+      estimatedBudget: 3200,
+      description: '專為喜愛大自然與戶外攝影者打造，征服入門百岳合歡山、沉浸於全亞洲首座暗空公園星空。',
+      days: [
+        {
+          dayNumber: 1,
+          title: 'Day 1：直上雲端百岳 → 武嶺夕陽星河',
+          items: [
+            { spotId: 'cingjing-skywalk', time: '10:30', note: '清境高空步道暖身適應高海拔氣壓' },
+            { spotId: 'hehuanshan-wuling', time: '14:00', note: '挑戰合歡山主峰步道，打卡武嶺標誌，夜宿松雪樓或清境觀賞滿天銀河' }
+          ]
+        },
+        {
+          dayNumber: 2,
+          title: 'Day 2：杉林溪仙境瀑布芬多精',
+          items: [
+            { spotId: 'sunlinksea', time: '09:30', note: '造訪松瀧岩瀑布、九九吊橋，沉浸於負離子與高山綠意' },
+            { spotId: 'lugu-tea-garden', time: '14:30', note: '大崙山銀杏林下午茶，帶著高山茶香踏上歸途' }
+          ]
+        }
+      ]
+    }
+  ],
+
+  packingList: [
+    { category: '重要證件與金錢', items: ['身分證/健保卡', '駕照（如租車/租機車）', '現金（山區部分攤商只收現金）', '悠遊卡/一卡通'] },
+    { category: '衣物與高山保暖', items: ['防風保暖外套（合歡山/清境溫差大）', '洋蔥式長袖內搭', '輕便好走防滑健行鞋', '遮陽帽 & 太陽眼鏡', '便攜輕便雨衣/折疊傘'] },
+    { category: '個人藥品與防護', items: ['高山症備用藥/暈車藥（山路蜿蜒）', '防蚊液（小黑蚊防護）', '防曬乳與護唇膏', '個人常備處方藥'] },
+    { category: '電子裝備與配件', items: ['行動電源 & 充電線', '相機/腳架（拍夜景與銀河）', '隨身水壺/保溫瓶'] }
+  ],
+
+  weatherGuides: [
+    { region: '日月潭 (海拔 748m)', tempRange: '18°C ~ 28°C', note: '氣候宜人，早晚湖畔有微風，建議薄外套與防曬。' },
+    { region: '清境農場 (海拔 1750m)', tempRange: '12°C ~ 22°C', note: '比平地低約8~10度，紫外線強烈，必備防曬與風衣。' },
+    { region: '合歡山武嶺 (海拔 3275m)', tempRange: '3°C ~ 14°C', note: '極高海拔，比平地低約15~18度，全年需厚保暖外套、毛帽手套。' },
+    { region: '溪頭 / 鹿谷 (海拔 1150m)', tempRange: '15°C ~ 24°C', note: '山區午後易起霧或短暫陣雨，必備雨具與抓地力佳的鞋子。' }
+  ],
+
+  trafficTips: [
+    {
+      title: '🚌 台灣好行觀光公車推薦',
+      content: '從台中高鐵站出發可搭乘「日月潭線」、「清境線」或「溪頭線」，班次密集且免去山路駕駛疲勞，非常適合無車自由行族群。'
+    },
+    {
+      title: '🚗 自駕山路行車叮嚀',
+      content: '台14甲線（合歡山公路）假日易塞車，建議清晨07:00前出發；山路會車請遵循「上坡車先行」，並善用低速檔引擎煞車下坡。'
+    },
+    {
+      title: '🦟 預防小黑蚊小秘訣',
+      content: '南投低海拔竹林與草地小黑蚊較多，建議穿著淺色長袖長褲，並選用含有檸檬桉油（PMD）或派卡瑞丁成分的防蚊液。'
+    }
+  ]
+};
+
+// ==========================================================================
+// 2. 南投山林漫遊 - 應用程式核心邏輯
+// ==========================================================================
+class NantouPlannerApp {
+  constructor() {
+    this.currentPlan = null;
+    this.currentDayIndex = 0;
+    this.selectedRegion = 'all';
+    this.selectedCategory = 'all';
+    this.searchQuery = '';
+    this.map = null;
+    this.mapMarkers = [];
+    this.currentTheme = localStorage.getItem('nantou_theme') || 'emerald';
+
+    this.init();
+  }
+
+  init() {
+    this.applyTheme(this.currentTheme, false);
+    this.loadPlanFromStorage();
+    this.initElements();
+    this.bindEvents();
+    this.initFirefliesCanvas();
+    this.renderAll();
+  }
+
+  applyTheme(themeName, showToastMsg = true) {
+    this.currentTheme = themeName;
+    localStorage.setItem('nantou_theme', themeName);
+
+    document.body.classList.remove('theme-starry', 'theme-sunrise');
+    if (themeName === 'starry') {
+      document.body.classList.add('theme-starry');
+    } else if (themeName === 'sunrise') {
+      document.body.classList.add('theme-sunrise');
+    }
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      if (btn.getAttribute('data-theme') === themeName) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+
+    if (showToastMsg) {
+      const names = {
+        emerald: '🌿 晨曦茶園',
+        starry: '🌌 暗空星河',
+        sunrise: '🌅 日月晨光'
+      };
+      this.showToast(`已切換為「${names[themeName] || themeName}」主題氛圍！`);
+    }
+  }
+
+  loadPlanFromStorage() {
+    const saved = localStorage.getItem('nantou_my_plan');
+    if (saved) {
+      try {
+        this.currentPlan = JSON.parse(saved);
+      } catch (e) {
+        console.error('Failed to parse saved plan:', e);
+        this.loadPresetPlan('plan-3d-classic', false);
+      }
+    } else {
+      this.loadPresetPlan('plan-3d-classic', false);
+    }
+  }
+
+  savePlanToStorage() {
+    localStorage.setItem('nantou_my_plan', JSON.stringify(this.currentPlan));
+    this.updateStatsBar();
+  }
+
+  initElements() {
+    this.tabButtons = document.querySelectorAll('.nav-tab-btn');
+    this.tabPanes = document.querySelectorAll('.tab-pane');
+
+    this.planTitleInput = document.getElementById('plan-title-input');
+    this.daySelectorContainer = document.getElementById('day-selector-bar');
+    this.timelineContainer = document.getElementById('timeline-list');
+    this.currentDayTitle = document.getElementById('current-day-title');
+    this.budgetTotalDisplay = document.getElementById('budget-total');
+    this.budgetBreakdown = document.getElementById('budget-breakdown');
+
+    this.spotsGrid = document.getElementById('spots-grid');
+    this.searchInput = document.getElementById('spot-search-input');
+    this.regionFilters = document.getElementById('region-filters');
+    this.categoryFilters = document.getElementById('category-filters');
+
+    this.presetsGrid = document.getElementById('presets-grid');
+    this.checklistContainer = document.getElementById('packing-checklist-container');
+
+    this.totalSpotsCountEl = document.getElementById('total-spots-count');
+    this.totalDaysCountEl = document.getElementById('total-days-count');
+    this.estCostEl = document.getElementById('est-cost-pill');
+
+    this.modalOverlay = document.getElementById('spot-modal-overlay');
+    this.modalTitle = document.getElementById('modal-title');
+    this.modalBody = document.getElementById('modal-body');
+    this.modalAddBtn = document.getElementById('modal-add-btn');
+    this.modalCloseBtn = document.getElementById('modal-close-btn');
+  }
+
+  bindEvents() {
+    this.tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.getAttribute('data-tab');
+        this.switchTab(targetTab);
+      });
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const theme = btn.getAttribute('data-theme');
+        this.applyTheme(theme, true);
+      });
+    });
+
+    if (this.planTitleInput) {
+      this.planTitleInput.addEventListener('change', (e) => {
+        this.currentPlan.name = e.target.value;
+        this.savePlanToStorage();
+        this.showToast('行程名稱已更新！');
+      });
+    }
+
+    if (this.searchInput) {
+      this.searchInput.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value.trim().toLowerCase();
+        this.renderSpotsExplorer();
+      });
+    }
+
+    if (this.modalCloseBtn) {
+      this.modalCloseBtn.addEventListener('click', () => this.closeModal());
+    }
+    if (this.modalOverlay) {
+      this.modalOverlay.addEventListener('click', (e) => {
+        if (e.target === this.modalOverlay) this.closeModal();
+      });
+    }
+
+    const printBtn = document.getElementById('btn-print-plan');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => window.print());
+    }
+
+    const exportBtn = document.getElementById('btn-export-plan');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => this.exportPlanJSON());
+    }
+
+    const importFileInput = document.getElementById('import-file-input');
+    const importBtn = document.getElementById('btn-import-plan');
+    if (importBtn && importFileInput) {
+      importBtn.addEventListener('click', () => importFileInput.click());
+      importFileInput.addEventListener('change', (e) => this.importPlanJSON(e));
+    }
+
+    const addCustomBtn = document.getElementById('btn-add-custom-item');
+    if (addCustomBtn) {
+      addCustomBtn.addEventListener('click', () => this.openCustomItemModal());
+    }
+
+    const resetBtn = document.getElementById('btn-reset-plan');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (confirm('確定要建立全新空白行程嗎？目前的自訂內容將會被清空。')) {
+          this.createNewEmptyPlan();
+        }
+      });
+    }
+  }
+
+  initFirefliesCanvas() {
+    const canvas = document.getElementById('fireflies-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const fireflyCount = 28;
+    const fireflies = [];
+
+    for (let i = 0; i < fireflyCount; i++) {
+      fireflies.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 2.2 + 1,
+        alpha: Math.random() * 0.7 + 0.2,
+        alphaSpeed: (Math.random() * 0.02 + 0.005) * (Math.random() > 0.5 ? 1 : -1),
+        speedX: (Math.random() - 0.5) * 0.5,
+        speedY: (Math.random() - 0.5) * 0.5
+      });
+    }
+
+    const render = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      fireflies.forEach(p => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+        p.alpha += p.alphaSpeed;
+
+        if (p.alpha > 0.85 || p.alpha < 0.15) {
+          p.alphaSpeed = -p.alphaSpeed;
+        }
+
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+        if (p.y < 0) p.y = height;
+        if (p.y > height) p.y = 0;
+
+        let glowColor = 'rgba(167, 243, 208, ';
+        if (this.currentTheme === 'starry') {
+          glowColor = 'rgba(192, 132, 252, ';
+        } else if (this.currentTheme === 'sunrise') {
+          glowColor = 'rgba(253, 224, 71, ';
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = glowColor + p.alpha + ')';
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = glowColor + '0.8)';
+        ctx.fill();
+      });
+
+      requestAnimationFrame(render);
+    };
+
+    render();
+  }
+
+  renderAll() {
+    this.renderPlanHeader();
+    this.renderDaySelector();
+    this.renderTimeline();
+    this.renderBudgetSidebar();
+    this.renderFilterButtons();
+    this.renderSpotsExplorer();
+    this.renderPresetPlans();
+    this.renderPackingChecklist();
+    this.renderWeatherGuide();
+    this.renderTrafficTips();
+    this.updateStatsBar();
+  }
+
+  switchTab(tabId) {
+    this.tabButtons.forEach(b => b.classList.remove('active'));
+    this.tabPanes.forEach(p => p.classList.remove('active'));
+
+    const activeBtn = document.querySelector(`.nav-tab-btn[data-tab="${tabId}"]`);
+    const activePane = document.getElementById(tabId);
+
+    if (activeBtn) activeBtn.classList.add('active');
+    if (activePane) activePane.classList.add('active');
+
+    if (tabId === 'map-view') {
+      setTimeout(() => this.initLeafletMap(), 100);
+    }
+  }
+
+  renderPlanHeader() {
+    if (this.planTitleInput) {
+      this.planTitleInput.value = this.currentPlan.name || '我的南投夢幻之旅';
+    }
+  }
+
+  renderDaySelector() {
+    if (!this.daySelectorContainer) return;
+    this.daySelectorContainer.innerHTML = '';
+
+    this.currentPlan.days.forEach((day, idx) => {
+      const chip = document.createElement('button');
+      chip.className = `day-chip ${idx === this.currentDayIndex ? 'active' : ''}`;
+      chip.innerHTML = `<span>Day ${day.dayNumber}</span>`;
+      chip.addEventListener('click', () => {
+        this.currentDayIndex = idx;
+        this.renderDaySelector();
+        this.renderTimeline();
+      });
+      this.daySelectorContainer.appendChild(chip);
+    });
+
+    const addDayBtn = document.createElement('button');
+    addDayBtn.className = 'add-day-btn';
+    addDayBtn.innerHTML = '+ 增加第 ' + (this.currentPlan.days.length + 1) + ' 天';
+    addDayBtn.addEventListener('click', () => this.addNewDay());
+    this.daySelectorContainer.appendChild(addDayBtn);
+  }
+
+  addNewDay() {
+    const nextDayNum = this.currentPlan.days.length + 1;
+    this.currentPlan.days.push({
+      dayNumber: nextDayNum,
+      title: `Day ${nextDayNum}：南投自在漫遊`,
+      items: []
+    });
+    this.currentDayIndex = this.currentPlan.days.length - 1;
+    this.savePlanToStorage();
+    this.renderDaySelector();
+    this.renderTimeline();
+    this.showToast(`已新增 Day ${nextDayNum}！`);
+  }
+
+  renderTimeline() {
+    if (!this.timelineContainer) return;
+    const currentDay = this.currentPlan.days[this.currentDayIndex];
+    if (!currentDay) return;
+
+    if (this.currentDayTitle) {
+      this.currentDayTitle.textContent = currentDay.title || `Day ${currentDay.dayNumber} 行程`;
+    }
+
+    if (!currentDay.items || currentDay.items.length === 0) {
+      this.timelineContainer.innerHTML = `
+        <div class="empty-timeline">
+          <div class="empty-timeline-icon">⛰️</div>
+          <h4>本日尚未安排行程</h4>
+          <p style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">
+            可至「景點美食庫」點擊「➕ 加入行程」，或點擊右上方「自訂景點」直接添加！
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    this.timelineContainer.innerHTML = '';
+    currentDay.items.forEach((item, itemIdx) => {
+      const spot = NANTOU_DATA.spots.find(s => s.id === item.spotId) || {
+        name: item.customName || '自訂私房景點',
+        costEstimate: item.costEstimate || 0,
+        stayMinutes: item.stayMinutes || 60,
+        address: item.address || '南投縣',
+        openHours: item.openHours || '無限制',
+        image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80'
+      };
+
+      const itemCard = document.createElement('div');
+      itemCard.className = 'timeline-item';
+      itemCard.innerHTML = `
+        <div class="timeline-item-node"></div>
+        <div class="timeline-item-header">
+          <div class="timeline-item-title-wrap">
+            <input type="time" class="form-input timeline-time-input" 
+                   value="${item.time || '10:00'}" data-time-idx="${itemIdx}" title="點擊設定出發/抵達時間">
+            <h4 class="item-spot-name">${spot.name}</h4>
+          </div>
+          <div class="item-actions">
+            ${itemIdx > 0 ? `<button class="icon-btn" title="上移" data-action="move-up" data-idx="${itemIdx}">⬆️</button>` : ''}
+            ${itemIdx < currentDay.items.length - 1 ? `<button class="icon-btn" title="下移" data-action="move-down" data-idx="${itemIdx}">⬇️</button>` : ''}
+            <button class="icon-btn" title="刪除此項目" data-action="delete" data-idx="${itemIdx}">🗑️</button>
+          </div>
+        </div>
+
+        <textarea class="item-note-input" placeholder="備註筆記（例如：提前30分購票、必吃美食、停車資訊...）" data-note-idx="${itemIdx}">${item.note || ''}</textarea>
+
+        <div class="item-meta-row">
+          <span class="meta-pill">⏱️ 預計停留：<strong>${spot.stayMinutes} 分鐘</strong></span>
+          <span class="meta-pill">💰 費用預估：<strong>NT$ ${spot.costEstimate}</strong></span>
+          <span class="meta-pill" style="white-space: normal;">📍 ${spot.address}</span>
+        </div>
+      `;
+
+      const timeInput = itemCard.querySelector(`[data-time-idx="${itemIdx}"]`);
+      if (timeInput) {
+        timeInput.addEventListener('change', (e) => {
+          item.time = e.target.value;
+          this.savePlanToStorage();
+        });
+      }
+
+      const noteInput = itemCard.querySelector(`[data-note-idx="${itemIdx}"]`);
+      if (noteInput) {
+        noteInput.addEventListener('input', (e) => {
+          item.note = e.target.value;
+          this.savePlanToStorage();
+        });
+      }
+
+      const actionBtns = itemCard.querySelectorAll('.icon-btn');
+      actionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-action');
+          const idx = parseInt(btn.getAttribute('data-idx'));
+          if (action === 'delete') {
+            currentDay.items.splice(idx, 1);
+            this.savePlanToStorage();
+            this.renderTimeline();
+            this.renderBudgetSidebar();
+            this.showToast('已移除景點');
+          } else if (action === 'move-up' && idx > 0) {
+            const temp = currentDay.items[idx];
+            currentDay.items[idx] = currentDay.items[idx - 1];
+            currentDay.items[idx - 1] = temp;
+            this.savePlanToStorage();
+            this.renderTimeline();
+          } else if (action === 'move-down' && idx < currentDay.items.length - 1) {
+            const temp = currentDay.items[idx];
+            currentDay.items[idx] = currentDay.items[idx + 1];
+            currentDay.items[idx + 1] = temp;
+            this.savePlanToStorage();
+            this.renderTimeline();
+          }
+        });
+      });
+
+      this.timelineContainer.appendChild(itemCard);
+    });
+  }
+
+  renderBudgetSidebar() {
+    let ticketCost = 0;
+    this.currentPlan.days.forEach(day => {
+      day.items.forEach(item => {
+        const spot = NANTOU_DATA.spots.find(s => s.id === item.spotId);
+        if (spot) {
+          ticketCost += (spot.costEstimate || 0);
+        } else if (item.costEstimate) {
+          ticketCost += parseInt(item.costEstimate) || 0;
+        }
+      });
+    });
+
+    const daysCount = this.currentPlan.days.length;
+    const estFoodCost = daysCount * 800;
+    const estStayCost = (daysCount - 1) * 2600;
+    const estTransport = daysCount * 400;
+    const grandTotal = ticketCost + estFoodCost + estStayCost + estTransport;
+
+    const perPersonShare = Math.round(grandTotal / 2);
+    if (this.budgetBreakdown) {
+      this.budgetBreakdown.innerHTML = `
+        <div class="budget-item-row">
+          <span>🎟️ 門票與體驗費用</span>
+          <strong>NT$ ${ticketCost.toLocaleString()}</strong>
+        </div>
+        <div class="budget-item-row">
+          <span>🍜 餐飲在地小吃預估</span>
+          <strong>NT$ ${estFoodCost.toLocaleString()}</strong>
+        </div>
+        <div class="budget-item-row">
+          <span>🏡 渡假民宿 / 飯店預估</span>
+          <strong>NT$ ${estStayCost.toLocaleString()}</strong>
+        </div>
+        <div class="budget-item-row">
+          <span>🚗 交通油資 / 好行票券</span>
+          <strong>NT$ ${estTransport.toLocaleString()}</strong>
+        </div>
+        <div style="background: var(--primary-50); padding: 0.55rem 0.75rem; border-radius: var(--radius-sm); margin-top: 0.75rem; border-left: 3px solid var(--primary-500); font-size: 0.78rem; color: var(--text-sub); line-height: 1.4;">
+          💡 <strong>分攤提醒</strong>：住宿以整間雙人房計。若 2 人同行分攤，每人平均約 <strong>NT$ ${perPersonShare.toLocaleString()}</strong>！
+        </div>
+      `;
+    }
+
+    if (this.budgetTotalDisplay) {
+      this.budgetTotalDisplay.textContent = `NT$ ${grandTotal.toLocaleString()}`;
+    }
+
+    return grandTotal;
+  }
+
+  updateStatsBar() {
+    let totalSpots = 0;
+    this.currentPlan.days.forEach(d => {
+      totalSpots += (d.items ? d.items.length : 0);
+    });
+
+    if (this.totalSpotsCountEl) this.totalSpotsCountEl.textContent = `${totalSpots} 個景點`;
+    if (this.totalDaysCountEl) this.totalDaysCountEl.textContent = `${this.currentPlan.days.length} 天行程`;
+    
+    const grandTotal = this.renderBudgetSidebar();
+    if (this.estCostEl) this.estCostEl.textContent = `約 NT$ ${grandTotal.toLocaleString()}`;
+  }
+
+  addSpotToPlan(spotId, targetDayIndex = this.currentDayIndex) {
+    if (!this.currentPlan.days[targetDayIndex]) {
+      targetDayIndex = 0;
+    }
+
+    const day = this.currentPlan.days[targetDayIndex];
+    let newTime = '09:30';
+    if (day.items.length > 0) {
+      const lastTime = day.items[day.items.length - 1].time || '09:30';
+      const [h, m] = lastTime.split(':').map(Number);
+      const nextHour = Math.min(20, h + 2);
+      newTime = `${String(nextHour).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    day.items.push({
+      spotId: spotId,
+      time: newTime,
+      note: ''
+    });
+
+    this.savePlanToStorage();
+    this.renderTimeline();
+    this.updateStatsBar();
+    const spot = NANTOU_DATA.spots.find(s => s.id === spotId);
+    this.showToast(`✨ 已將「${spot ? spot.name : '景點'}」加入 Day ${day.dayNumber}！`);
+  }
+
+  renderFilterButtons() {
+    if (this.regionFilters) {
+      this.regionFilters.innerHTML = '';
+      NANTOU_DATA.regions.forEach(reg => {
+        const btn = document.createElement('button');
+        btn.className = `filter-btn ${reg.id === this.selectedRegion ? 'active' : ''}`;
+        btn.textContent = reg.name;
+        btn.addEventListener('click', () => {
+          this.selectedRegion = reg.id;
+          this.renderFilterButtons();
+          this.renderSpotsExplorer();
+        });
+        this.regionFilters.appendChild(btn);
+      });
+    }
+
+    if (this.categoryFilters) {
+      this.categoryFilters.innerHTML = '';
+      NANTOU_DATA.categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `filter-btn ${cat.id === this.selectedCategory ? 'active' : ''}`;
+        btn.innerHTML = `${cat.icon} ${cat.name}`;
+        btn.addEventListener('click', () => {
+          this.selectedCategory = cat.id;
+          this.renderFilterButtons();
+          this.renderSpotsExplorer();
+        });
+        this.categoryFilters.appendChild(btn);
+      });
+    }
+  }
+
+  renderSpotsExplorer() {
+    if (!this.spotsGrid) return;
+
+    let filtered = NANTOU_DATA.spots.filter(spot => {
+      const matchRegion = this.selectedRegion === 'all' || spot.region === this.selectedRegion;
+      const matchCategory = this.selectedCategory === 'all' || spot.category === this.selectedCategory;
+      const matchSearch = !this.searchQuery || 
+                          spot.name.toLowerCase().includes(this.searchQuery) ||
+                          spot.description.toLowerCase().includes(this.searchQuery) ||
+                          spot.tags.some(t => t.toLowerCase().includes(this.searchQuery));
+      return matchRegion && matchCategory && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+      this.spotsGrid.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+          <h3>找不到符合條件的南投景點</h3>
+          <p>請嘗試更換篩選分類或清除關鍵字搜尋</p>
+        </div>
+      `;
+      return;
+    }
+
+    this.spotsGrid.innerHTML = '';
+    filtered.forEach(spot => {
+      const regionName = NANTOU_DATA.regions.find(r => r.id === spot.region)?.name || '南投';
+      const card = document.createElement('div');
+      card.className = 'spot-card';
+      card.innerHTML = `
+        <div class="spot-card-img-wrapper">
+          <img src="${spot.image}" alt="${spot.name}" class="spot-card-img" loading="lazy" 
+               onerror="this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80'">
+          <span class="spot-region-badge">${regionName}</span>
+          <span class="spot-rating-badge">★ ${spot.rating}</span>
+        </div>
+        <div class="spot-card-body">
+          <h3 class="spot-card-title">${spot.name}</h3>
+          <div class="spot-tags">
+            ${spot.tags.map(t => `<span class="spot-tag">#${t}</span>`).join('')}
+          </div>
+          <p class="spot-card-desc">${spot.description}</p>
+          <div class="spot-card-info-row">
+            <span>⏱️ 停留 ~${spot.stayMinutes}分</span>
+            <span>💰 ${spot.costEstimate === 0 ? '免費入園' : `約 NT$ ${spot.costEstimate}`}</span>
+          </div>
+          <div class="spot-card-actions">
+            <button class="btn btn-outline btn-sm" style="flex: 1;" data-action="view-details" data-id="${spot.id}">
+              🔍 景點詳情
+            </button>
+            <button class="btn btn-primary btn-sm" style="flex: 1.2;" data-action="add-to-plan" data-id="${spot.id}">
+              ➕ 加入行程
+            </button>
+          </div>
+        </div>
+      `;
+
+      card.querySelector('[data-action="view-details"]').addEventListener('click', () => {
+        this.openSpotDetailsModal(spot);
+      });
+
+      card.querySelector('[data-action="add-to-plan"]').addEventListener('click', () => {
+        this.addSpotToPlan(spot.id);
+      });
+
+      this.spotsGrid.appendChild(card);
+    });
+  }
+
+  openSpotDetailsModal(spot) {
+    if (!this.modalOverlay) return;
+    this.modalTitle.textContent = spot.name;
+    const regionName = NANTOU_DATA.regions.find(r => r.id === spot.region)?.name || '南投';
+
+    this.modalBody.innerHTML = `
+      <img src="${spot.image}" alt="${spot.name}" style="width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 1.2rem;">
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <span class="spot-region-badge" style="position: static; background: var(--primary-700);">${regionName}</span>
+        <span class="spot-rating-badge" style="position: static;">★ 評分 ${spot.rating}</span>
+        <span class="spot-tag" style="padding: 0.3rem 0.6rem;">預計停留 ${spot.stayMinutes} 分鐘</span>
+      </div>
+      <p style="font-size: 0.95rem; color: var(--text-main); margin-bottom: 1.2rem; line-height: 1.7;">
+        ${spot.description}
+      </p>
+      
+      <div style="background: var(--primary-50); padding: 1rem; border-radius: var(--radius-md); border-left: 4px solid var(--primary-500); margin-bottom: 1.2rem;">
+        <h5 style="color: var(--primary-800); font-size: 0.92rem; margin-bottom: 0.3rem; font-weight: 700;">💡 達人旅行私房 Tips</h5>
+        <p style="font-size: 0.88rem; color: var(--text-sub);">${spot.tips}</p>
+      </div>
+
+      <div style="font-size: 0.88rem; color: var(--text-sub); display: flex; flex-direction: column; gap: 0.5rem;">
+        <div><strong>📍 地址位置：</strong> ${spot.address}</div>
+        <div><strong>🕒 開放時間：</strong> ${spot.openHours}</div>
+        <div><strong>🎟️ 費用預估：</strong> ${spot.costEstimate === 0 ? '免費參觀' : `約 NT$ ${spot.costEstimate}`}</div>
+      </div>
+    `;
+
+    this.modalAddBtn.onclick = () => {
+      this.addSpotToPlan(spot.id);
+      this.closeModal();
+    };
+
+    this.modalOverlay.classList.add('active');
+  }
+
+  closeModal() {
+    if (this.modalOverlay) this.modalOverlay.classList.remove('active');
+  }
+
+  initLeafletMap() {
+    const mapContainer = document.getElementById('leaflet-map');
+    if (!mapContainer) return;
+
+    if (!this.map) {
+      this.map = L.map('leaflet-map', {
+        center: [23.90, 120.94],
+        zoom: 10,
+        zoomControl: true
+      });
+
+      const esriTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+        maxZoom: 18
+      });
+
+      const esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ',
+        maxZoom: 18
+      });
+
+      const esriSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye',
+        maxZoom: 18
+      });
+
+      const esriDarkLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+        maxZoom: 16
+      });
+
+      const esriNatGeoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; National Geographic, Esri, DeLorme, NAVTEQ',
+        maxZoom: 16
+      });
+
+      esriTopoLayer.addTo(this.map);
+
+      const baseMaps = {
+        "🌲 山林自然地形": esriTopoLayer,
+        "🗺️ 經典全區街道": esriStreetLayer,
+        "🛰️ 高空實景衛星": esriSatLayer,
+        "🌌 暗空星夜深色": esriDarkLayer,
+        "🧭 國家地理地圖": esriNatGeoLayer
+      };
+      L.control.layers(baseMaps, null, { position: 'topright' }).addTo(this.map);
+    } else {
+      this.map.invalidateSize();
+    }
+
+    this.mapMarkers.forEach(m => this.map.removeLayer(m));
+    this.mapMarkers = [];
+
+    const customPinIcon = L.divIcon({
+      className: 'custom-map-pin',
+      html: `
+        <div style="
+          background: linear-gradient(135deg, #1c6b4c, #062419);
+          color: #ffffff;
+          width: 32px;
+          height: 32px;
+          border-radius: 50% 50% 50% 0;
+          transform: rotate(-45deg);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+          border: 2px solid #ffffff;
+        ">
+          <span style="transform: rotate(45deg); font-size: 14px;">⛰️</span>
+        </div>
+      `,
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -32]
+    });
+
+    NANTOU_DATA.spots.forEach(spot => {
+      const marker = L.marker(spot.coordinates, { icon: customPinIcon }).addTo(this.map);
+      marker.bindPopup(`
+        <div style="font-family: inherit; max-width: 240px; padding: 2px;">
+          <img src="${spot.image}" alt="${spot.name}" style="width: 100%; height: 95px; object-fit: cover; border-radius: 6px; margin-bottom: 6px;">
+          <h4 style="margin: 0 0 3px 0; color: #0d3827; font-size: 1.05rem; font-weight: 700;">${spot.name}</h4>
+          <p style="font-size: 0.8rem; margin: 0 0 8px 0; color: #64748b; line-height: 1.3;">${spot.address}</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 6px;">
+            <span style="color: #d97706; font-weight: bold; font-size: 0.85rem;">★ ${spot.rating}</span>
+            <button onclick="window.app.addSpotToPlan('${spot.id}')" 
+                    style="background: linear-gradient(135deg, #1c6b4c, #144e37); color: white; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 6px rgba(28,107,76,0.3);">
+              ➕ 加入行程
+            </button>
+          </div>
+        </div>
+      `);
+      this.mapMarkers.push(marker);
+    });
+  }
+
+  renderPresetPlans() {
+    if (!this.presetsGrid) return;
+    this.presetsGrid.innerHTML = '';
+
+    NANTOU_DATA.presetPlans.forEach(preset => {
+      const card = document.createElement('div');
+      card.className = 'preset-card';
+      card.innerHTML = `
+        <span class="preset-badge">${preset.badge}</span>
+        <h3 class="preset-title">${preset.name}</h3>
+        <div class="preset-theme">${preset.theme}</div>
+        <p class="preset-desc">${preset.description}</p>
+        
+        <div class="preset-days-summary">
+          ${preset.days.map(d => `
+            <div class="preset-day-preview-item">
+              <strong>${d.title.split('：')[0]}：</strong>
+              <span>${d.items.map(item => {
+                const s = NANTOU_DATA.spots.find(sp => sp.id === item.spotId);
+                return s ? s.name : '景點';
+              }).join(' ➔ ')}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border-light); flex-wrap: wrap; gap: 0.8rem;">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">每人平均預算 (2人分攤)</div>
+            <strong style="color: var(--primary-600); font-size: 1.2rem;">約 NT$ ${(preset.perPersonBudget || preset.estimatedBudget).toLocaleString()} <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">/ 人</span></strong>
+            <div style="font-size: 0.75rem; color: var(--accent-amber); margin-top: 2px;">整趟總預估約 NT$ ${(preset.totalRoomBudget || (preset.estimatedBudget * 2)).toLocaleString()}</div>
+          </div>
+          <button class="btn btn-primary" data-action="use-preset" data-id="${preset.id}">
+            套用此行程
+          </button>
+        </div>
+      `;
+
+      card.querySelector('[data-action="use-preset"]').addEventListener('click', () => {
+        if (confirm(`確定要將目前的行程替換為「${preset.name}」嗎？`)) {
+          this.loadPresetPlan(preset.id, true);
+        }
+      });
+
+      this.presetsGrid.appendChild(card);
+    });
+  }
+
+  loadPresetPlan(presetId, switchTab = true) {
+    const preset = NANTOU_DATA.presetPlans.find(p => p.id === presetId) || NANTOU_DATA.presetPlans[0];
+    this.currentPlan = JSON.parse(JSON.stringify(preset));
+    this.currentDayIndex = 0;
+    this.savePlanToStorage();
+    this.renderAll();
+    if (switchTab) {
+      this.switchTab('planner-view');
+      this.showToast(`已成功套用「${preset.name}」！`);
+    }
+  }
+
+  createNewEmptyPlan() {
+    this.currentPlan = {
+      id: 'custom-plan-' + Date.now(),
+      name: '我的南投自訂自由行',
+      daysCount: 1,
+      days: [
+        {
+          dayNumber: 1,
+          title: 'Day 1：南投啟程',
+          items: []
+        }
+      ]
+    };
+    this.currentDayIndex = 0;
+    this.savePlanToStorage();
+    this.renderAll();
+    this.showToast('已建立全新空白行程！');
+  }
+
+  renderPackingChecklist() {
+    if (!this.checklistContainer) return;
+    const savedChecks = JSON.parse(localStorage.getItem('nantou_checklist_state') || '{}');
+
+    this.checklistContainer.innerHTML = '';
+    NANTOU_DATA.packingList.forEach(group => {
+      const groupDiv = document.createElement('div');
+      groupDiv.className = 'checklist-group';
+      groupDiv.innerHTML = `<div class="checklist-title">${group.category}</div>`;
+
+      group.items.forEach(item => {
+        const isChecked = !!savedChecks[item];
+        const label = document.createElement('label');
+        label.className = `check-item ${isChecked ? 'checked' : ''}`;
+        label.innerHTML = `
+          <input type="checkbox" ${isChecked ? 'checked' : ''}>
+          <span>${item}</span>
+        `;
+
+        const checkbox = label.querySelector('input');
+        checkbox.addEventListener('change', () => {
+          savedChecks[item] = checkbox.checked;
+          localStorage.setItem('nantou_checklist_state', JSON.stringify(savedChecks));
+          if (checkbox.checked) {
+            label.classList.add('checked');
+          } else {
+            label.classList.remove('checked');
+          }
+        });
+
+        groupDiv.appendChild(label);
+      });
+
+      this.checklistContainer.appendChild(groupDiv);
+    });
+  }
+
+  renderWeatherGuide() {
+    const tableBody = document.getElementById('weather-guide-body');
+    if (!tableBody) return;
+    tableBody.innerHTML = '';
+
+    NANTOU_DATA.weatherGuides.forEach(w => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><strong>${w.region}</strong></td>
+        <td><span class="temp-pill">${w.tempRange}</span></td>
+        <td style="color: var(--text-sub); font-size: 0.85rem;">${w.note}</td>
+      `;
+      tableBody.appendChild(row);
+    });
+  }
+
+  renderTrafficTips() {
+    const container = document.getElementById('traffic-tips-container');
+    if (!container) return;
+    container.innerHTML = '';
+
+    NANTOU_DATA.trafficTips.forEach(tip => {
+      const tipDiv = document.createElement('div');
+      tipDiv.style.marginBottom = '1rem';
+      tipDiv.innerHTML = `
+        <h5 style="color: var(--primary-900); font-weight: 700; margin-bottom: 0.3rem;">${tip.title}</h5>
+        <p style="font-size: 0.88rem; color: var(--text-sub); line-height: 1.6;">${tip.content}</p>
+      `;
+      container.appendChild(tipDiv);
+    });
+  }
+
+  exportPlanJSON() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.currentPlan, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", `南投行程_${this.currentPlan.name || '規劃'}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+    this.showToast('📁 行程檔案已成功匯出！');
+  }
+
+  importPlanJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (imported && imported.days && Array.isArray(imported.days)) {
+          this.currentPlan = imported;
+          this.currentDayIndex = 0;
+          this.savePlanToStorage();
+          this.renderAll();
+          this.showToast('✅ 行程已成功匯入！');
+        } else {
+          alert('匯入失敗：行程檔案格式不符。');
+        }
+      } catch (err) {
+        alert('匯入失敗：無法解析 JSON 檔案。');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  openCustomItemModal() {
+    const name = prompt('請輸入自訂景點或活動名稱（例如：向山遊客中心咖啡下午茶）：');
+    if (!name) return;
+
+    const time = prompt('請輸入預計時間（例如：14:00）：', '14:00') || '14:00';
+    const note = prompt('請輸入備註或注意事項：', '') || '';
+
+    const currentDay = this.currentPlan.days[this.currentDayIndex];
+    currentDay.items.push({
+      spotId: 'custom-' + Date.now(),
+      customName: name,
+      time: time,
+      note: note,
+      stayMinutes: 60,
+      costEstimate: 0,
+      address: '南投境內'
+    });
+
+    this.savePlanToStorage();
+    this.renderTimeline();
+    this.updateStatsBar();
+    this.showToast(`✨ 已新增「${name}」！`);
+  }
+
+  showToast(message) {
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.className = 'toast-container';
+      document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    let icon = '🌲';
+    if (this.currentTheme === 'starry') icon = '🌌';
+    else if (this.currentTheme === 'sunrise') icon = '🌅';
+    toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(10px)';
+      toast.style.transition = '0.3s ease';
+      setTimeout(() => toast.remove(), 300);
+    }, 2200);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  window.app = new NantouPlannerApp();
+});
+  </script>
+</body>
+</html>

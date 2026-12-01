@@ -1,0 +1,1808 @@
+/* ==========================================================================
+   南投山林漫遊 - 行程規劃網頁 Master Stylesheet
+   設計風格：清新山林翡翠綠 × 暖陽金色 × 琉璃透光擬態 (Glassmorphism)
+   增強特色：流動光暈、山稜曲線、螢火微光粒子、多主題氛圍
+   ========================================================================== */
+
+:root {
+  /* 品牌色系 - 預設【晨曦茶園】 */
+  --primary-900: #062419;
+  --primary-800: #0d3827;
+  --primary-700: #144e37;
+  --primary-600: #1c6b4c;
+  --primary-500: #2d8a63;
+  --primary-400: #42ad80;
+  --primary-300: #73caa4;
+  --primary-100: #d1fae5;
+  --primary-50: #ecfdf5;
+
+  /* 輔助與重點色 */
+  --accent-gold: #f59e0b;
+  --accent-gold-light: #fef3c7;
+  --accent-amber: #d97706;
+  --accent-blue: #0284c7;
+  --accent-blue-light: #e0f2fe;
+  --accent-purple: #8b5cf6;
+  --accent-purple-light: #ede9fe;
+
+  /* 背景與光效 */
+  --bg-main: #f4f8f5;
+  --bg-card: rgba(255, 255, 255, 0.88);
+  --bg-card-glass: rgba(255, 255, 255, 0.75);
+  --border-glass: rgba(255, 255, 255, 0.6);
+  --border-light: rgba(203, 213, 225, 0.5);
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --text-sub: #334155;
+  --text-white: #ffffff;
+
+  /* 動態光暈顏色 */
+  --orb-1: rgba(45, 138, 99, 0.22);
+  --orb-2: rgba(245, 158, 11, 0.18);
+  --orb-3: rgba(56, 189, 248, 0.16);
+
+  /* 陰影與圓角 */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 4px 12px rgba(13, 56, 39, 0.04);
+  --shadow-md: 0 10px 30px rgba(13, 56, 39, 0.08);
+  --shadow-lg: 0 20px 45px rgba(13, 56, 39, 0.12);
+  --shadow-xl: 0 28px 65px rgba(13, 56, 39, 0.2);
+
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 🌌 暗空星河主題模式 (Dark Starry Theme) - 高明度高對比夜間配色 */
+body.theme-starry {
+  --primary-900: #ffffff;
+  --primary-800: #f8fafc;
+  --primary-700: #93c5fd;
+  --primary-600: #60a5fa;
+  --primary-500: #3b82f6;
+  --primary-400: #93c5fd;
+  --primary-300: #bfdbfe;
+  --primary-100: rgba(59, 130, 246, 0.25);
+  --primary-50: rgba(30, 41, 59, 0.85);
+
+  --bg-main: #070d1e;
+  --bg-card: rgba(15, 23, 42, 0.88);
+  --bg-card-glass: rgba(15, 23, 42, 0.75);
+  --border-glass: rgba(255, 255, 255, 0.18);
+  --border-light: rgba(71, 85, 105, 0.6);
+  --text-main: #ffffff;
+  --text-muted: #94a3b8;
+  --text-sub: #e2e8f0;
+
+  --orb-1: rgba(99, 102, 241, 0.28);
+  --orb-2: rgba(168, 85, 247, 0.22);
+  --orb-3: rgba(56, 189, 248, 0.25);
+}
+
+/* 🌅 日月晨曦暖陽主題 (Sunrise Amber Theme) */
+body.theme-sunrise {
+  --primary-900: #2c1810;
+  --primary-800: #451a03;
+  --primary-700: #7c2d12;
+  --primary-600: #c2410c;
+  --primary-500: #ea580c;
+  --primary-400: #f97316;
+  --primary-300: #fdba74;
+  --primary-100: #ffedd5;
+  --primary-50: #fff7ed;
+
+  --bg-main: #fdfaf6;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-card-glass: rgba(255, 255, 255, 0.78);
+  --border-glass: rgba(255, 255, 255, 0.6);
+  --border-light: rgba(254, 215, 170, 0.6);
+  --text-main: #292524;
+  --text-muted: #78716c;
+  --text-sub: #44403c;
+
+  --orb-1: rgba(249, 115, 22, 0.22);
+  --orb-2: rgba(245, 158, 11, 0.2);
+  --orb-3: rgba(239, 68, 68, 0.14);
+}
+
+/* 全域重設 */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  transition: background-color 0.5s ease, color 0.5s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Ambient Background 光影美化層
+   ========================================================================== */
+.ambient-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* 等高線地圖紋理疊加 (Topography pattern overlay) */
+.topo-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(circle at 1px 1px, rgba(45, 138, 99, 0.08) 1px, transparent 0);
+  background-size: 32px 32px;
+  opacity: 0.8;
+}
+
+body.theme-starry .topo-pattern {
+  background-image: radial-gradient(circle at 1px 1px, rgba(147, 197, 253, 0.12) 1px, transparent 0);
+}
+
+/* 浮動光暈球體 */
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  will-change: transform;
+}
+
+.orb-1 {
+  top: 5%;
+  left: 10%;
+  width: 500px;
+  height: 500px;
+  background: var(--orb-1);
+  animation: floatOrb 18s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  top: 45%;
+  right: 5%;
+  width: 450px;
+  height: 450px;
+  background: var(--orb-2);
+  animation: floatOrb 22s ease-in-out infinite alternate-reverse;
+}
+
+.orb-3 {
+  bottom: 10%;
+  left: 20%;
+  width: 400px;
+  height: 400px;
+  background: var(--orb-3);
+  animation: floatOrb 15s ease-in-out infinite alternate;
+}
+
+@keyframes floatOrb {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(60px, 40px) scale(1.1);
+  }
+  100% {
+    transform: translate(-40px, 80px) scale(0.95);
+  }
+}
+
+/* 螢火微光 / 粒子畫布 */
+#fireflies-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 滾動條美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--primary-400);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-600);
+}
+
+/* ==========================================================================
+   Hero Section 頂部橫幅 (增強大氣山林光影與山稜波浪)
+   ========================================================================== */
+.hero {
+  position: relative;
+  background: linear-gradient(135deg, rgba(6, 36, 25, 0.90) 0%, rgba(20, 78, 55, 0.85) 60%, rgba(13, 56, 39, 0.92) 100%),
+              url('https://images.unsplash.com/photo-1508873696983-2df5293cb32f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  color: var(--text-white);
+  padding: 4.5rem 1.5rem 6.5rem;
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  z-index: 2;
+}
+
+body.theme-starry .hero {
+  background: linear-gradient(135deg, rgba(3, 7, 18, 0.94) 0%, rgba(19, 34, 71, 0.88) 60%, rgba(11, 19, 41, 0.95) 100%),
+              url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+}
+
+body.theme-sunrise .hero {
+  background: linear-gradient(135deg, rgba(44, 24, 16, 0.92) 0%, rgba(124, 45, 18, 0.85) 60%, rgba(69, 26, 3, 0.92) 100%),
+              url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+}
+
+/* Hero 背景微光光暈 */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 650px;
+  height: 650px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, transparent 70%);
+  filter: blur(50px);
+  pointer-events: none;
+}
+
+.hero-content {
+  max-width: 1240px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 0.45rem 1.2rem;
+  border-radius: var(--radius-full);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #a7f3d0;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  animation: fadeInDown 0.6s ease;
+}
+
+/* 主題切換按鈕群 (Theme Selector) */
+.theme-switch-group {
+  display: flex;
+  gap: 0.4rem;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.3rem;
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.theme-btn {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.theme-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.theme-btn.active {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.hero-title {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.8rem;
+  letter-spacing: -0.5px;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.hero-title span {
+  background: linear-gradient(90deg, #6ee7b7, #fde047);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: #e2e8f0;
+  max-width: 740px;
+  margin-bottom: 2.2rem;
+  font-weight: 300;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* 頂部快捷統計面板 */
+.hero-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transition: var(--transition-fast);
+}
+
+.stat-pill:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.stat-pill strong {
+  color: #fde047;
+  font-weight: 700;
+}
+
+/* 山巒曲線分隔線 (Mountain Curve Divider) */
+.hero-mountain-curve {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+  transform: rotate(180deg);
+  z-index: 1;
+}
+
+.hero-mountain-curve svg {
+  position: relative;
+  display: block;
+  width: calc(100% + 1.3px);
+  height: 55px;
+}
+
+.hero-mountain-curve .shape-fill {
+  fill: var(--bg-main);
+  transition: fill 0.5s ease;
+}
+
+/* ==========================================================================
+   Navigation Tabs 導航頁籤 (升級透光琉璃擬態)
+   ========================================================================== */
+.main-nav-container {
+  max-width: 1240px;
+  margin: -2.4rem auto 2rem;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 10;
+}
+
+.nav-tabs {
+  display: flex;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  padding: 0.55rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  gap: 0.5rem;
+  border: 1px solid var(--border-glass);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-tab-btn {
+  flex: 1;
+  min-width: 135px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.2rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  white-space: nowrap;
+}
+
+.nav-tab-btn:hover {
+  background: var(--primary-50);
+  color: var(--primary-600);
+}
+
+.nav-tab-btn.active {
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+  color: var(--text-white);
+  box-shadow: 0 6px 18px rgba(20, 78, 55, 0.3);
+}
+
+/* ==========================================================================
+   Main Container 內容主區域
+   ========================================================================== */
+.app-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+  position: relative;
+  z-index: 2;
+}
+
+.tab-pane {
+  display: none;
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tab-pane.active {
+  display: block;
+}
+
+/* ==========================================================================
+   Card 玻璃擬態強化與邊框光澤
+   ========================================================================== */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-lg);
+  position: relative;
+}
+
+/* ==========================================================================
+   Section 1: 行程編輯器 (Planner View)
+   ========================================================================== */
+.planner-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .planner-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.planner-header-bar {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.plan-title-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.plan-title-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+body.theme-starry .plan-title-label {
+  color: #93c5fd;
+}
+
+.plan-title-input {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-main);
+  border: 1.5px dashed var(--border-light);
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: var(--transition-fast);
+  background: var(--bg-card-glass);
+  width: 100%;
+  box-sizing: border-box;
+}
+.plan-title-input:hover, .plan-title-input:focus {
+  border-color: var(--primary-500);
+  background: var(--primary-50);
+}
+body.theme-starry .plan-title-input {
+  background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.plan-actions-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+  color: var(--text-white);
+  box-shadow: 0 4px 14px rgba(28, 107, 76, 0.25);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(28, 107, 76, 0.35);
+}
+
+.btn-outline {
+  background: var(--bg-card);
+  border-color: var(--border-light);
+  color: var(--text-sub);
+}
+.btn-outline:hover {
+  border-color: var(--primary-400);
+  color: var(--primary-600);
+  background: var(--primary-50);
+}
+
+.btn-gold {
+  background: var(--accent-gold);
+  color: #ffffff;
+}
+.btn-gold:hover {
+  background: var(--accent-amber);
+}
+
+.btn-sm {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+  border-radius: var(--radius-sm);
+}
+
+/* 天數切換列 */
+.day-selector-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding-bottom: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.day-chip {
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-glass);
+  color: var(--text-sub);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: var(--shadow-sm);
+}
+.day-chip:hover {
+  background: var(--primary-50);
+  color: var(--primary-600);
+  transform: translateY(-1px);
+}
+.day-chip.active {
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+  border-color: transparent;
+  color: var(--text-white);
+  box-shadow: 0 4px 14px rgba(20, 78, 55, 0.3);
+}
+
+body.theme-starry .day-chip {
+  background: rgba(30, 41, 59, 0.75);
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+body.theme-starry .day-chip:hover {
+  background: rgba(59, 130, 246, 0.25);
+  color: #93c5fd;
+  border-color: #60a5fa;
+}
+body.theme-starry .day-chip.active {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.45);
+}
+
+.add-day-btn {
+  background: rgba(45, 138, 99, 0.12);
+  color: var(--primary-600);
+  border: 1.5px dashed var(--primary-400);
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.add-day-btn:hover {
+  background: var(--primary-100);
+  transform: translateY(-1px);
+}
+
+/* 暗空星河主題下的高對比度螢光按鈕 */
+body.theme-starry .add-day-btn {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+  border: 1.5px dashed #60a5fa;
+  box-shadow: 0 0 14px rgba(96, 165, 250, 0.25);
+}
+body.theme-starry .add-day-btn:hover {
+  background: rgba(59, 130, 246, 0.42);
+  color: #ffffff;
+  border-color: #bfdbfe;
+  box-shadow: 0 0 20px rgba(147, 197, 253, 0.5);
+}
+
+/* 日月晨光主題下的按鈕 */
+body.theme-sunrise .add-day-btn {
+  background: rgba(234, 88, 12, 0.15);
+  color: #c2410c;
+  border: 1.5px dashed #f97316;
+}
+body.theme-sunrise .add-day-btn:hover {
+  background: rgba(234, 88, 12, 0.25);
+  color: #7c2d12;
+}
+
+/* 行程時間軸 Timeline */
+.timeline-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-md);
+  padding: 1.8rem;
+  margin-bottom: 1.5rem;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 1.5rem;
+}
+
+.timeline-header h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.timeline-list {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.timeline-list::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 9px;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--primary-300) 0, var(--primary-300) 6px, transparent 6px, transparent 12px);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 1.6rem;
+  background: var(--bg-card-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 1.3rem;
+  transition: var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+}
+
+.timeline-item:hover {
+  background: var(--bg-card);
+  border-color: var(--primary-400);
+  box-shadow: var(--shadow-md);
+  transform: translateX(6px);
+}
+
+.timeline-item-node {
+  position: absolute;
+  top: 1.2rem;
+  left: -2.45rem;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary-500);
+  border: 4px solid var(--bg-card);
+  box-shadow: 0 0 0 2px var(--primary-400);
+}
+
+.timeline-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.timeline-item-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0; /* 防止 Flex 容器子元素超出寬度 */
+}
+
+.item-spot-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  word-break: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.35;
+  flex: 1 1 180px;
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0; /* 動作按鈕永不被擠壓 */
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
+}
+.icon-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #ef4444;
+}
+
+.item-note-input {
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border-light);
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  color: var(--text-sub);
+  resize: vertical;
+  min-height: 48px;
+}
+body.theme-starry .item-note-input {
+  background: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+}
+.item-note-input:focus {
+  border-color: var(--primary-400);
+  outline: none;
+  background: var(--bg-card);
+}
+
+/* 時間輸入框 - 充足寬度確保小時、分鐘、時鐘圖示完全不被遮擋 */
+.timeline-time-input {
+  width: 145px !important;
+  min-width: 140px !important;
+  padding: 0.35rem 0.65rem !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  color: var(--accent-amber) !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--radius-sm) !important;
+  outline: none;
+  transition: var(--transition-fast);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+}
+.timeline-time-input:focus {
+  border-color: var(--primary-500) !important;
+  box-shadow: 0 0 0 3px rgba(45, 138, 99, 0.2) !important;
+}
+
+body.theme-starry .timeline-time-input {
+  color: #fde047 !important;
+  background: rgba(30, 41, 59, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* 景點資訊標籤 pill */
+.item-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  align-items: center;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--primary-50);
+  color: var(--text-sub);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid var(--border-light);
+}
+
+.meta-pill strong {
+  color: var(--primary-700);
+}
+
+body.theme-starry .meta-pill {
+  background: rgba(30, 41, 59, 0.75);
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+body.theme-starry .meta-pill strong {
+  color: #93c5fd;
+}
+
+.empty-timeline {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+  color: var(--text-muted);
+}
+.empty-timeline-icon {
+  font-size: 3.2rem;
+  margin-bottom: 1rem;
+  animation: floatOrb 4s ease-in-out infinite alternate;
+}
+
+/* 側邊面板 */
+.planner-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sidebar-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem;
+}
+
+.sidebar-card h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.budget-item-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.55rem 0;
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  border-bottom: 1px dashed var(--border-light);
+}
+.budget-total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.9rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary-600);
+}
+
+/* ==========================================================================
+   Section 2: 景點探索庫 (Attractions Explorer)
+   ========================================================================== */
+.explorer-filters-bar {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-glass);
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.filter-group-label {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  min-width: 70px;
+}
+
+.filter-btn {
+  padding: 0.45rem 1.1rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-light);
+  background: var(--bg-card-glass);
+  color: var(--text-sub);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.filter-btn:hover {
+  background: var(--primary-50);
+  border-color: var(--primary-300);
+  color: var(--primary-600);
+}
+.filter-btn.active {
+  background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+  color: var(--text-white);
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(28, 107, 76, 0.25);
+}
+
+.search-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+.search-input-wrapper input {
+  width: 100%;
+  padding: 0.8rem 1rem 0.8rem 3rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.95rem;
+  outline: none;
+  transition: var(--transition-fast);
+}
+.search-input-wrapper input:focus {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 4px rgba(45, 138, 99, 0.15);
+}
+.search-icon {
+  position: absolute;
+  left: 1.1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+/* 景點卡片網格 */
+.spots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.8rem;
+}
+
+.spot-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-normal);
+  position: relative;
+}
+
+.spot-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary-400);
+}
+
+.spot-card-img-wrapper {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.spot-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.spot-card:hover .spot-card-img {
+  transform: scale(1.08);
+}
+
+.spot-region-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(6, 36, 25, 0.8);
+  backdrop-filter: blur(8px);
+  color: #a7f3d0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.spot-rating-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--accent-amber);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.spot-card-body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.spot-card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.spot-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+
+.spot-tag {
+  font-size: 0.75rem;
+  background: var(--primary-50);
+  color: var(--primary-600);
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+.spot-card-desc {
+  font-size: 0.88rem;
+  color: var(--text-sub);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.spot-card-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-light);
+  padding-top: 0.8rem;
+  margin-top: auto;
+  margin-bottom: 1rem;
+}
+
+.spot-card-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+/* ==========================================================================
+   Section 3: 地圖全景 (Interactive Map View)
+   ========================================================================== */
+.map-view-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  height: 620px;
+  position: relative;
+}
+
+#leaflet-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.map-floating-panel {
+  position: absolute;
+  bottom: 24px;
+  left: 20px;
+  z-index: 500;
+  background: var(--bg-card-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.2rem;
+  box-shadow: var(--shadow-lg);
+  max-width: 280px;
+  pointer-events: none;
+}
+
+body.theme-starry .map-floating-panel {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+body.theme-starry .map-floating-panel h4 {
+  color: #ffffff !important;
+}
+body.theme-starry .map-floating-panel p {
+  color: #cbd5e1 !important;
+}
+
+/* Leaflet 自訂圖層控制樣式 */
+.leaflet-control-layers {
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-md) !important;
+  border: 1px solid var(--border-glass) !important;
+  background: var(--bg-card-glass) !important;
+  backdrop-filter: blur(12px) !important;
+  font-family: inherit !important;
+  font-size: 0.88rem !important;
+  padding: 8px 12px !important;
+}
+
+.leaflet-control-layers-base label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 4px 0 !important;
+  cursor: pointer !important;
+  font-weight: 500 !important;
+  color: var(--text-main) !important;
+}
+
+/* Leaflet Popup 樣式 */
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-xl) !important;
+  padding: 4px !important;
+  border: 1px solid var(--border-glass) !important;
+}
+.leaflet-popup-content {
+  margin: 10px !important;
+}
+
+/* ==========================================================================
+   Section 4: 推薦經典路線 (Preset Itineraries)
+   ========================================================================== */
+.preset-budget-alert {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-left: 5px solid var(--accent-gold);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.6rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.preset-budget-alert-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+  background: var(--accent-gold-light);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.preset-budget-alert-body h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.35rem;
+}
+
+.preset-budget-alert-body p {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  line-height: 1.6;
+}
+
+body.theme-starry .preset-budget-alert {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(255, 255, 255, 0.18);
+  border-left-color: #fde047;
+}
+body.theme-starry .preset-budget-alert-body h4 {
+  color: #fde047 !important;
+}
+body.theme-starry .preset-budget-alert-body p {
+  color: #cbd5e1 !important;
+}
+body.theme-starry .preset-budget-alert-icon {
+  background: rgba(245, 158, 11, 0.2);
+}
+
+.presets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 1.8rem;
+}
+
+.preset-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  padding: 1.8rem;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-normal);
+  position: relative;
+}
+
+.preset-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary-400);
+}
+
+.preset-badge {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: var(--accent-gold-light);
+  color: var(--accent-amber);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+}
+
+.preset-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.4rem;
+  padding-right: 4.5rem;
+}
+
+.preset-theme {
+  font-size: 0.88rem;
+  color: var(--primary-500);
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.preset-desc {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  margin-bottom: 1.2rem;
+  line-height: 1.6;
+}
+
+.preset-days-summary {
+  background: var(--bg-card-glass);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border: 1px solid var(--border-light);
+}
+
+.preset-day-preview-item {
+  font-size: 0.85rem;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ==========================================================================
+   Section 5: 旅行工具箱 (Tools View)
+   ========================================================================== */
+.tools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.8rem;
+}
+
+@media (max-width: 860px) {
+  .tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tool-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-sm);
+  padding: 1.8rem;
+}
+
+.tool-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.tool-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--primary-50);
+  color: var(--primary-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.tool-card-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.checklist-group {
+  margin-bottom: 1.2rem;
+}
+
+.checklist-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.6rem;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  font-size: 0.9rem;
+  color: var(--text-sub);
+}
+.check-item:hover {
+  background: var(--primary-50);
+}
+.check-item input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary-600);
+  cursor: pointer;
+}
+.check-item.checked {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* 天氣表格 */
+.weather-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.weather-table th, .weather-table td {
+  padding: 0.8rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.88rem;
+}
+.weather-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.temp-pill {
+  display: inline-block;
+  background: var(--accent-blue-light);
+  color: var(--accent-blue);
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+}
+
+/* ==========================================================================
+   Modal 對話框與 Toast
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(6, 36, 25, 0.65);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-content {
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-glass);
+  max-width: 580px;
+  width: 100%;
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: scaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-header {
+  padding: 1.4rem 1.8rem;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-header h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.modal-body {
+  padding: 1.8rem;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  padding: 1.2rem 1.8rem;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  background: var(--bg-card-glass);
+}
+
+/* Toast 提示通知 */
+.toast-container {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.toast {
+  background: #0d3827;
+  color: #ffffff;
+  padding: 0.85rem 1.4rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  animation: slideInRight 0.3s ease;
+  border-left: 4px solid var(--accent-gold);
+}
+
+/* 暗空星河主題下的舒適沉浸深色提示框 (不刺眼) */
+body.theme-starry .toast {
+  background: rgba(15, 23, 42, 0.92) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-left: 4px solid #60a5fa !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* 日月晨光主題下的提示框 */
+body.theme-sunrise .toast {
+  background: #451a03;
+  color: #ffffff;
+  border-left: 4px solid #ea580c;
+}
+
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ==========================================================================
+   🌌 暗空星河主題 - 全域字體與元件高對比度清晰優化
+   ========================================================================== */
+body.theme-starry h1,
+body.theme-starry h2,
+body.theme-starry h3,
+body.theme-starry h4,
+body.theme-starry h5,
+body.theme-starry .spot-card-title,
+body.theme-starry .preset-title,
+body.theme-starry .timeline-header h3,
+body.theme-starry .sidebar-card h4,
+body.theme-starry .tool-card-header h3,
+body.theme-starry .modal-header h3,
+body.theme-starry .plan-title-input {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+body.theme-starry .spot-card-desc,
+body.theme-starry .preset-desc,
+body.theme-starry .modal-body p {
+  color: #cbd5e1 !important;
+}
+
+body.theme-starry .spot-tag {
+  background: rgba(59, 130, 246, 0.22) !important;
+  color: #93c5fd !important;
+  border: 1px solid rgba(147, 197, 253, 0.3) !important;
+}
+
+body.theme-starry .filter-group-label {
+  color: #93c5fd !important;
+}
+
+body.theme-starry .filter-btn {
+  background: rgba(30, 41, 59, 0.75) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+body.theme-starry .filter-btn:hover {
+  background: rgba(59, 130, 246, 0.3) !important;
+  color: #ffffff !important;
+  border-color: #60a5fa !important;
+}
+body.theme-starry .filter-btn.active {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4) !important;
+}
+
+body.theme-starry .checklist-title {
+  color: #60a5fa !important;
+}
+body.theme-starry .check-item {
+  color: #e2e8f0 !important;
+}
+body.theme-starry .check-item:hover {
+  background: rgba(59, 130, 246, 0.15) !important;
+}
+
+body.theme-starry .weather-table th {
+  color: #93c5fd !important;
+  border-bottom-color: rgba(255, 255, 255, 0.15) !important;
+}
+body.theme-starry .weather-table td {
+  color: #f1f5f9 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.theme-starry .budget-item-row {
+  color: #e2e8f0 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+body.theme-starry .budget-item-row strong {
+  color: #fde047 !important;
+}
+body.theme-starry .budget-total-row {
+  color: #60a5fa !important;
+}
+body.theme-starry #budget-total {
+  color: #fde047 !important;
+  font-size: 1.3rem !important;
+  font-weight: 800 !important;
+}
+
+body.theme-starry .search-input-wrapper input {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+body.theme-starry .search-input-wrapper input::placeholder {
+  color: #94a3b8 !important;
+}
+
+body.theme-starry .preset-days-summary {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+body.theme-starry .preset-day-preview-item {
+  color: #e2e8f0 !important;
+}
+body.theme-starry .preset-day-preview-item strong {
+  color: #60a5fa !important;
+}
+
+body.theme-starry .modal-content {
+  background: rgba(15, 23, 42, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+body.theme-starry .modal-footer {
+  background: rgba(15, 23, 42, 0.9) !important;
+  border-top-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+body.theme-starry .icon-btn {
+  color: #94a3b8 !important;
+}
+body.theme-starry .icon-btn:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Print */
+@media print {
+  .ambient-background, #fireflies-canvas, .hero, .nav-tabs, .btn, .icon-btn, .modal-overlay, .toast-container, .main-nav-container {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  .app-container {
+    padding: 0;
+    max-width: 100%;
+  }
+  .planner-layout {
+    grid-template-columns: 1fr;
+  }
+  .timeline-card, .sidebar-card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+  }
+}
+
